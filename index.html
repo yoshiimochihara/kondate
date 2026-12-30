@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#AFC70F">
+<title>毎日の献立</title>
+<meta name="claude:search" content="毎日の夕食の献立を提案する家庭向けのアプリ。主菜・副菜・汁物の組み合わせを、和食と洋食の割合や子どもの食べやすさを考えて日ごとに出し、1週間分の献立と買うものの一覧も作れる。料理名の横から作り方のページへ移れる。献立表、メニュープランナーとも呼ばれるもの。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
+<style>/* Pickles UI — tokens.css（tokens.json から生成。値を変えるときは tokens.json → このファイルの順） */
+
+:root, [data-theme="light"] {
+  --brand-primary: #afc70f;
+  --brand-primary-hover: #9eb40d;
+  --brand-primary-press: #8da10c;
+  --brand-deep: #627204;
+  --brand-soft: #eef2cb;
+  --brand-wash: #f6f8e2;
+  --brand-heritage: #7f930b;
+  --success: #487219;
+  --success-soft: #eaf3dd;
+  --warning: #9a5a1b;
+  --warning-soft: #fdefdf;
+  --danger: #a34a4a;
+  --danger-hover: #8f4040;
+  --danger-soft: #f8e9e7;
+  --info: #46688f;
+  --info-soft: #eaf1f8;
+  --surface-page: #f7f6f1;
+  --surface-paper: #ffffff;
+  --surface-sunken: #efede4;
+  --line: #e8e5da;
+  --line-soft: #f0eee4;
+  --line-strong: #d9d5c6;
+  --border-control: #908660;
+  --text-ink: #1e1e16;
+  --text-body: #3b3b32;
+  --text-muted: #6b6b60;
+  --text-on-primary: #1e1e16;
+  --tooltip-bg: #24241d;
+  --tooltip-fg: #f7f6f1;
+  --series-1: #8b9346;
+  --series-2: #498a4f;
+  --series-3: #009f87;
+  --series-4: #008d9f;
+  --cat-1: #cb7365;
+  --cat-2: #b48149;
+  --cat-3: #489b6d;
+  --cat-4: #009d9c;
+  --cat-5: #0099c4;
+  --cat-6: #508fd1;
+  --cat-7: #9680c5;
+  --cat-8: #c072a4;
+  --team-a: #357440;
+  --team-b: #a14f43;
+  --team-c: #00727b;
+  --team-d: #176baa;
+  --team-i: #915189;
+  --shadow-xs: 0 1px 2px rgba(30, 30, 22, 0.04);
+  --shadow-sm: 0 1px 3px rgba(30, 30, 22, 0.06), 0 1px 2px rgba(30, 30, 22, 0.04);
+  --shadow-md: 0 4px 12px rgba(30, 30, 22, 0.06), 0 2px 4px rgba(30, 30, 22, 0.04);
+  --shadow-lg: 0 12px 32px rgba(30, 30, 22, 0.08), 0 4px 8px rgba(30, 30, 22, 0.04);
+  --shadow-card: 0 1px 2px rgba(30, 30, 22, 0.04), 0 8px 24px -12px rgba(30, 30, 22, 0.08);
+  --shadow-card-hover: 0 2px 4px rgba(30, 30, 22, 0.05), 0 12px 32px -12px rgba(30, 30, 22, 0.12);
+  --shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #1e1e16;
+  --shadow-priority: 0 0 0 2px #afc70f, 0 2px 8px rgba(175, 199, 15, 0.25);
+}
+
+[data-theme="dark"] {
+  --brand-primary: #c8da44;
+  --brand-primary-hover: #d3e35c;
+  --brand-primary-press: #bccb32;
+  --brand-deep: #d3e35c;
+  --brand-soft: rgba(200, 218, 68, 0.15);
+  --brand-wash: rgba(200, 218, 68, 0.07);
+  --brand-heritage: #c4d648;
+  --success: #93ae74;
+  --success-soft: rgba(147, 174, 116, 0.15);
+  --warning: #c79b55;
+  --warning-soft: rgba(199, 155, 85, 0.15);
+  --danger: #c98080;
+  --danger-hover: #d49090;
+  --danger-soft: rgba(201, 128, 128, 0.15);
+  --info: #84a7bc;
+  --info-soft: rgba(132, 167, 188, 0.15);
+  --surface-page: #131310;
+  --surface-paper: #1b1b16;
+  --surface-sunken: #25251e;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-soft: rgba(255, 255, 255, 0.05);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --border-control: rgba(255, 255, 255, 0.42);
+  --text-ink: #f4f4ef;
+  --text-body: #d8d8d0;
+  --text-muted: #a6a69c;
+  --text-on-primary: #1e1e16;
+  --tooltip-bg: #2b2b26;
+  --tooltip-fg: #f4f4ef;
+  --series-1: #899144;
+  --series-2: #6eaf72;
+  --series-3: #009e86;
+  --series-4: #00b3c5;
+  --cat-1: #d1796a;
+  --cat-2: #ba864e;
+  --cat-3: #4ea072;
+  --cat-4: #00a3a2;
+  --cat-5: #009ec9;
+  --cat-6: #5794d7;
+  --cat-7: #9c85ca;
+  --cat-8: #c677a9;
+  --team-a: #5d9d65;
+  --team-b: #ce7768;
+  --team-c: #009da8;
+  --team-d: #5293d4;
+  --team-i: #bb79b1;
+  --shadow-xs: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-focus: 0 0 0 2px #131310, 0 0 0 4px #f4f4ef;
+  --shadow-priority: 0 0 0 2px #c8da44, 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand-primary: #c8da44;
+    --brand-primary-hover: #d3e35c;
+    --brand-primary-press: #bccb32;
+    --brand-deep: #d3e35c;
+    --brand-soft: rgba(200, 218, 68, 0.15);
+    --brand-wash: rgba(200, 218, 68, 0.07);
+    --brand-heritage: #c4d648;
+    --success: #93ae74;
+    --success-soft: rgba(147, 174, 116, 0.15);
+    --warning: #c79b55;
+    --warning-soft: rgba(199, 155, 85, 0.15);
+    --danger: #c98080;
+    --danger-hover: #d49090;
+    --danger-soft: rgba(201, 128, 128, 0.15);
+    --info: #84a7bc;
+    --info-soft: rgba(132, 167, 188, 0.15);
+    --surface-page: #131310;
+    --surface-paper: #1b1b16;
+    --surface-sunken: #25251e;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-soft: rgba(255, 255, 255, 0.05);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --border-control: rgba(255, 255, 255, 0.42);
+    --text-ink: #f4f4ef;
+    --text-body: #d8d8d0;
+    --text-muted: #a6a69c;
+    --text-on-primary: #1e1e16;
+    --tooltip-bg: #2b2b26;
+    --tooltip-fg: #f4f4ef;
+    --series-1: #899144;
+    --series-2: #6eaf72;
+    --series-3: #009e86;
+    --series-4: #00b3c5;
+    --cat-1: #d1796a;
+    --cat-2: #ba864e;
+    --cat-3: #4ea072;
+    --cat-4: #00a3a2;
+    --cat-5: #009ec9;
+    --cat-6: #5794d7;
+    --cat-7: #9c85ca;
+    --cat-8: #c677a9;
+    --team-a: #5d9d65;
+    --team-b: #ce7768;
+    --team-c: #009da8;
+    --team-d: #5293d4;
+    --team-i: #bb79b1;
+    --shadow-xs: 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.05);
+    --shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.07);
+    --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 32px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.1);
+    --shadow-focus: 0 0 0 2px #131310, 0 0 0 4px #f4f4ef;
+    --shadow-priority: 0 0 0 2px #c8da44, 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+  --radius-btn: 8px;
+  --radius-btn-sm: 6px;
+  --font-sans: Inter, 'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', Meiryo, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+}
+
+.text-xs { font-family: var(--font-sans); font-size: 12px; line-height: 1.6; font-weight: 400; }
+
+.text-sm { font-family: var(--font-sans); font-size: 14px; line-height: 1.6; font-weight: 400; }
+
+.text-base { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; font-weight: 600; }
+
+.text-xl { font-family: var(--font-sans); font-size: 20px; line-height: 1.4; font-weight: 700; }
+
+.text-2xl { font-family: var(--font-sans); font-size: 24px; line-height: 1.333; font-weight: 700; }
+
+.text-3xl { font-family: var(--font-sans); font-size: 32px; line-height: 1.25; font-weight: 700; }
+
+.kpi { font-family: var(--font-sans); font-size: 32px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+.caps { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+</style>
+<style>/* Pickles UI — bundle.css
+   Picklesの src/styles/components.css・layout.css・utilities.css を、Tailwind なしの素の CSS に移植したもの。
+   色・余白・角丸・影は tokens.css（tokens.json から生成）の変数だけを参照する。
+   文字サイズは 6 段（12 / 14 / 16 / 20 / 24 / 32px）だけ。生の px はこの 6 値以外を書かない。 */
+
+:root {
+  --control-h: calc(1.6 * 1em + 14px); /* 文字サイズ 14px のとき 36.4px。ツールバーに横並びする部品の高さ */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ── ベース ── */
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-body);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { color: var(--text-ink); margin: 0; font-feature-settings: 'palt' 1; text-wrap: balance; }
+h1 { font-size: 24px; line-height: 1.333; font-weight: 700; }
+h2 { font-size: 20px; line-height: 1.4; font-weight: 700; }
+h3 { font-size: 16px; line-height: 1.5; font-weight: 600; }
+a { color: var(--brand-deep); }
+.num { font-variant-numeric: tabular-nums; }
+.caps { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 500; color: var(--text-muted); }
+.muted { color: var(--text-muted); }
+.ink { color: var(--text-ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* ── レイアウト ── */
+.page { max-width: 1120px; margin: 0 auto; padding-inline: var(--space-4); padding-block: var(--space-6) var(--space-16); }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
+.page-header .lead { color: var(--text-muted); font-size: 14px; margin-top: var(--space-1); }
+.grid { display: grid; gap: var(--space-4); }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+.grid-6 { grid-template-columns: repeat(6, 1fr); }
+.grid-12 { grid-template-columns: repeat(12, 1fr); gap: var(--space-5); }
+.col-3 { grid-column: span 3; } .col-4 { grid-column: span 4; } .col-6 { grid-column: span 6; } .col-8 { grid-column: span 8; } .col-12 { grid-column: span 12; }
+@media (max-width: 760px) { .grid-3, .grid-4, .grid-6 { grid-template-columns: repeat(2, 1fr); } .grid-12 > * { grid-column: span 12; } }
+@media (max-width: 460px) { .grid-2, .grid-3, .grid-4, .grid-6 { grid-template-columns: 1fr; } }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.stack { display: flex; flex-direction: column; gap: var(--space-3); }
+.row { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ── カード：枠線を持たず、影で page の上に浮かせる ── */
+.card { background: var(--surface-paper); border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--shadow-card); }
+.card.is-clickable { cursor: pointer; transition: box-shadow var(--duration-fast) var(--easing-standard); }
+.card.is-clickable:hover { box-shadow: var(--shadow-card-hover); }
+.card--priority { box-shadow: var(--shadow-priority); }
+.card--info { box-shadow: inset 0 2px 0 var(--info), var(--shadow-card); }
+.card--muted { box-shadow: inset 0 2px 0 var(--text-body), var(--shadow-card); }
+.card-title { font-size: 16px; font-weight: 600; color: var(--text-ink); }
+.card-sub { font-size: 14px; color: var(--text-muted); }
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.box { background: var(--surface-sunken); border-radius: var(--radius-md); padding: var(--space-4); }
+.callout { background: var(--brand-soft); border-radius: var(--radius-md); padding: var(--space-5); box-shadow: inset 0 2px 0 var(--brand-primary); }
+.popover-panel { background: var(--surface-paper); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); overflow: hidden; }
+
+/* ── ボタン：4 種類だけ（primary / secondary / danger / ghost） ── */
+.btn {
+  font-family: var(--font-sans); font-weight: 600; font-size: 14px; line-height: 1.6;
+  border-radius: var(--radius-btn); border: 1px solid transparent; padding: 8px 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; box-sizing: border-box;
+  cursor: pointer; text-decoration: none; background: transparent; color: var(--text-ink);
+  font-feature-settings: 'palt' 1; transition: all var(--duration-fast) var(--easing-standard);
+}
+.btn-primary { background: var(--brand-primary); color: var(--text-on-primary); }
+.btn-primary:hover:not(:disabled) { background: var(--brand-primary-hover); }
+.btn-primary:active:not(:disabled) { background: var(--brand-primary-press); }
+.btn-secondary { background: transparent; color: var(--text-ink); border-color: var(--border-control); }
+.btn-secondary:hover:not(:disabled) { background: var(--surface-sunken); }
+.btn-secondary:active:not(:disabled), .btn-ghost:active:not(:disabled) { background: var(--line); }
+.btn-danger { background: var(--danger); color: #ffffff; }
+.btn-danger:hover:not(:disabled), .btn-danger:active:not(:disabled) { background: var(--danger-hover); }
+.btn-ghost { color: var(--text-muted); }
+.btn-ghost:hover:not(:disabled) { color: var(--text-ink); background: var(--surface-sunken); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.btn:focus-visible, .field:focus-visible, .tab:focus-visible, .segment-btn:focus-visible, .nav-link:focus-visible { outline: none; box-shadow: var(--shadow-focus); }
+.btn-sm { min-height: var(--control-h); padding: 6px 12px; border-radius: var(--radius-btn-sm); }
+.btn-icon { padding-inline: 0; width: var(--control-h); min-width: var(--control-h); min-height: var(--control-h); }
+.btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── 入力欄：.field 1 つ ── */
+.field {
+  box-sizing: border-box; font-family: var(--font-sans); font-size: 14px; line-height: 1.6;
+  color: var(--text-ink); background: var(--surface-paper); border: 1px solid var(--border-control);
+  border-radius: var(--radius-btn-sm); padding: 6px 12px; min-height: var(--control-h);
+  transition: border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard);
+}
+.field::placeholder { color: var(--text-muted); }
+.field:focus { outline: none; border-color: var(--text-ink); box-shadow: var(--shadow-focus); }
+.field:disabled, .field[aria-disabled="true"] { background: var(--surface-sunken); color: var(--text-muted); cursor: not-allowed; }
+.field[aria-invalid="true"], .field.is-error { border-color: var(--danger); }
+.field-textarea { resize: vertical; line-height: 1.8; min-height: 96px; }
+select.field { appearance: none; padding-right: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6b60' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 12px 12px; }
+.label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: var(--space-1); }
+.help { font-size: 12px; color: var(--text-muted); margin-top: var(--space-1); }
+.help.is-error { color: var(--danger); }
+
+/* ── データテーブル：ヘッダに塗りを置かず hairline 1 本で切る ── */
+.table-wrap { overflow-x: auto; }
+table.data { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 560px; }
+table.data th { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 500; text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data td { padding: 14px var(--space-4); border-bottom: 1px solid var(--line-soft); font-size: 14px; vertical-align: middle; color: var(--text-body); }
+table.data tbody tr { transition: background var(--duration-fast) var(--easing-standard); }
+table.data.is-clickable tbody tr { cursor: pointer; }
+table.data.is-clickable tbody tr:hover { background: var(--surface-sunken); }
+table.data tbody tr.priority { background: var(--brand-soft); }
+table.data tbody tr.pending { opacity: 0.65; }
+table.data .ta-r { text-align: right; } table.data .ta-c { text-align: center; }
+table.data .strong { color: var(--text-ink); font-weight: 600; }
+
+/* ── タグ（状態チップ）：文字で意味を持たせ、色だけに頼らない ── */
+.tag { display: inline-block; font-size: 12px; line-height: 1.6; padding: 2px 7px; border: none; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--text-muted); letter-spacing: 0.04em; white-space: nowrap; }
+.tag-ok { color: var(--success); background: var(--success-soft); }
+.tag-warn { color: var(--warning); background: var(--warning-soft); }
+.tag-danger { color: var(--danger); background: var(--danger-soft); }
+.tag-info { color: var(--info); background: var(--info-soft); }
+.tag-priority { color: var(--brand-deep); background: var(--brand-soft); font-weight: 600; }
+.tag-team-a { color: var(--team-a); background: color-mix(in srgb, var(--team-a) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-a) 30%, transparent); }
+.tag-team-b { color: var(--team-b); background: color-mix(in srgb, var(--team-b) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-b) 30%, transparent); }
+.tag-team-c { color: var(--team-c); background: color-mix(in srgb, var(--team-c) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-c) 30%, transparent); }
+.tag-team-d { color: var(--team-d); background: color-mix(in srgb, var(--team-d) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-d) 30%, transparent); }
+.tag-team-i { color: var(--team-i); background: color-mix(in srgb, var(--team-i) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--team-i) 30%, transparent); }
+.pill { border-radius: var(--radius-pill); padding: 2px 10px; }
+.kbd { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); background: var(--surface-sunken); padding: 2px 5px; border-radius: var(--radius-xs); }
+
+/* ── KPI ── */
+.kpi { display: flex; flex-direction: column; gap: var(--space-1); }
+.kpi-label { font-size: 12px; color: var(--text-muted); }
+.kpi-value { font-family: var(--font-sans); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--text-ink); }
+.kpi-unit { font-size: 14px; color: var(--text-muted); font-weight: 400; letter-spacing: 0; margin-left: 2px; }
+.kpi-delta { font-size: 12px; font-variant-numeric: tabular-nums; }
+.kpi-delta.up { color: var(--success); } .kpi-delta.down { color: var(--danger); } .kpi-delta.flat { color: var(--text-muted); }
+.kpi.is-good .kpi-value { color: var(--success); } .kpi.is-warn .kpi-value { color: var(--warning); } .kpi.is-bad .kpi-value { color: var(--danger); }
+.progress { height: 6px; background: var(--surface-sunken); border-radius: 3px; overflow: hidden; }
+.progress .fill { height: 100%; background: var(--brand-primary); }
+
+/* ── タブ・セグメント ── */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: var(--space-5); overflow-x: auto; }
+.tab { padding: 10px 16px; font-size: 14px; color: var(--text-muted); border: none; border-bottom: 2px solid transparent; background: none; cursor: pointer; font-family: inherit; font-weight: 500; white-space: nowrap; margin-bottom: -1px; transition: all var(--duration-fast); }
+.tab:hover { color: var(--text-ink); }
+.tab.active { color: var(--brand-deep); border-bottom-color: var(--brand-primary); }
+.segment-toggle { font-size: 14px; min-height: var(--control-h); display: inline-flex; background: var(--surface-sunken); border-radius: var(--radius-btn-sm); padding: 4px; gap: 4px; }
+.segment-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; padding: 4px 12px; font-size: 12px; line-height: 1.6; font-weight: 500; color: var(--text-muted); border: none; background: none; border-radius: var(--radius-sm); cursor: pointer; font-family: inherit; transition: all var(--duration-fast) var(--easing-standard); }
+.segment-btn.active { background: var(--surface-paper); color: var(--text-ink); box-shadow: var(--shadow-xs); }
+.segment-btn:hover:not(.active) { color: var(--text-ink); }
+.chip { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: var(--radius-pill); border: 1px solid var(--border-control); background: var(--surface-paper); color: var(--text-muted); cursor: pointer; }
+.chip.active { border-color: var(--brand-deep); color: var(--brand-deep); background: var(--brand-soft); }
+
+/* ── ナビ・アバター・空状態・タイムライン ── */
+.nav-link { display: flex; align-items: center; gap: var(--space-3); line-height: 1.6; padding: 6px 12px; border-radius: var(--radius-md); font-size: 14px; color: var(--text-muted); text-decoration: none; border: 1px solid transparent; white-space: nowrap; transition: all var(--duration-fast) var(--easing-standard); }
+.nav-link:hover { background: var(--surface-sunken); color: var(--text-ink); }
+.nav-link.active { background: var(--brand-soft); color: var(--brand-deep); font-weight: 600; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--brand-primary); color: var(--text-on-primary); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.empty { padding: var(--space-10); text-align: center; color: var(--text-muted); font-size: 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); }
+.tl-item { display: flex; gap: var(--space-4); padding-bottom: var(--space-5); position: relative; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-bar { position: relative; flex-shrink: 0; width: 10px; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-ink); border: 2px solid var(--surface-paper); box-shadow: 0 0 0 1px var(--line-strong); margin-top: 3px; box-sizing: content-box; }
+.tl-line { position: absolute; left: 6px; top: 20px; bottom: 0; width: 1px; background: var(--line); }
+.tl-item:last-child .tl-line { display: none; }
+.tl-meta { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--tooltip-bg); color: var(--tooltip-fg); padding: 10px 18px; border-radius: var(--radius-md); font-size: 14px; max-width: 90vw; text-align: center; box-shadow: var(--shadow-lg); }
+
+/* ── チャート（SVG）の補助 ── */
+.chart-grid { stroke: var(--line-soft); stroke-width: 1; }
+.chart-label { font-variant-numeric: tabular-nums; font-size: 12px; fill: var(--text-muted); }
+.chart-axis { stroke: var(--line-strong); }
+</style>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface-page);color:var(--text-body);font-family:var(--font-sans);font-size:14px;line-height:1.6;overflow-x:clip}
+.page{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{margin:0;font-size:24px;color:var(--text-ink);line-height:1.2}
+.top .lead{color:var(--text-muted);font-size:14px}
+.logo{width:44px;height:44px;flex:none}
+.tabs{margin-bottom:16px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.daynav .d{font-size:20px;font-weight:700;color:var(--text-ink)}
+.daynav .g{display:flex;gap:8px}
+.dish{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:start;padding:16px 0;border-top:1px solid var(--line-soft)}
+.dish:first-of-type{border-top:0}
+.course{font-size:12px;color:var(--text-muted);padding-top:4px}
+.dname{font-size:16px;font-weight:600;color:var(--text-ink)}
+.dname a{color:var(--text-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.how{color:var(--brand-deep);font-weight:500;font-size:14px}
+.daynav .d{white-space:nowrap}
+.acts .btn{min-height:36px}
+.rice{font-size:14px;color:var(--text-muted);padding:12px 0 0;border-top:1px solid var(--line-soft)}
+.summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.week{display:grid;gap:12px}
+.wday{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line-soft)}
+.wday:first-child{border-top:0}
+.wday .wd{font-weight:700;color:var(--text-ink)}
+.wday .wd small{display:block;font-weight:400;color:var(--text-muted)}
+.wday ul{margin:0;padding:0;list-style:none}
+.wday li{padding:2px 0}
+.wday li span{color:var(--text-muted);font-size:12px;margin-right:6px}
+.shop{columns:2 200px;margin:0;padding-left:18px}
+.rlist{display:grid;gap:0}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft);align-items:center}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters .field{width:auto;flex:1 1 180px}
+.set{display:grid;gap:20px}
+.set label{display:block;font-weight:600;color:var(--text-ink);margin-bottom:6px}
+.set .help{margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--brand-deep)}
+.ratio{height:10px;border-radius:999px;background:var(--surface-sunken);overflow:hidden;display:flex}
+.ratio i{display:block;height:100%}
+.note{font-size:12px;color:var(--text-muted);margin-top:16px}
+.hide{display:none}
+.chefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.chef{display:flex!important;gap:8px;align-items:flex-start;padding:12px;border-radius:8px;background:var(--surface-sunken);cursor:pointer;font-weight:400!important;margin:0!important}
+.chef.on{box-shadow:inset 0 0 0 2px var(--brand-deep);background:var(--surface-paper)}
+.chef strong{color:var(--text-ink);margin-right:6px}
+.chef input{margin-top:4px}
+.req{display:flex;gap:8px;align-items:flex-start}
+.req textarea{flex:1;width:100%;min-height:72px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips .tag button{border:0;background:none;padding:0 0 0 4px;cursor:pointer;color:inherit;font:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.req{flex-direction:column}.req .btn{width:100%}}
+@media(max-width:600px){.daynav .d{font-size:16px}.daynav .btn{padding:6px 8px}.dish{grid-template-columns:minmax(0,1fr)}.course{padding:0}.acts{flex-direction:row;justify-content:flex-start;flex-wrap:wrap}.wday{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="var(--brand-primary)"/><path d="M10 24h24a12 12 0 0 1-24 0z" fill="var(--text-ink)"/><path d="M15 21c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="var(--text-ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M30 9l-6 10M34 11l-8 9" stroke="var(--text-ink)" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>毎日の献立</h1><div class="lead">和食と洋食の割合、子どもの食べやすさ、選んだ料理家のレシピをもとに提案します</div></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-view="today" role="tab">今日</button>
+    <button class="tab" data-view="week" role="tab">1週間</button>
+    <button class="tab" data-view="recipes" role="tab">レシピ</button>
+    <button class="tab" data-view="settings" role="tab">設定</button>
+  </div>
+  <section id="v-today"></section>
+  <section id="v-week" class="hide"></section>
+  <section id="v-recipes" class="hide"></section>
+  <section id="v-settings" class="hide"></section>
+  <div class="note" id="saveNote"></div>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
+<script type="application/json" id="recipes">[{"id": "s000", "name": "鶏の照り焼き", "course": "主菜", "genre": "和", "main": "鶏もも肉", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s001", "name": "豚の生姜焼き", "course": "主菜", "genre": "和", "main": "豚ロース", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s002", "name": "肉じゃが", "course": "主菜", "genre": "和", "main": "牛こま・じゃがいも", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s003", "name": "鮭の塩焼き", "course": "主菜", "genre": "和", "main": "鮭", "minutes": 15, "kid": "○", "src": "定番"}, {"id": "s004", "name": "ぶりの照り焼き", "course": "主菜", "genre": "和", "main": "ぶり", "minutes": 15, "kid": "○", "src": "定番"}, {"id": "s005", "name": "鶏の唐揚げ", "course": "主菜", "genre": "和", "main": "鶏もも肉", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s006", "name": "豆腐ハンバーグ", "course": "主菜", "genre": "和", "main": "合いびき肉・豆腐", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s007", "name": "鶏つくね", "course": "主菜", "genre": "和", "main": "鶏ひき肉", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s008", "name": "親子煮", "course": "主菜", "genre": "和", "main": "鶏もも肉・卵", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s009", "name": "さばの味噌煮", "course": "主菜", "genre": "和", "main": "さば", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "s010", "name": "筑前煮", "course": "主菜", "genre": "和", "main": "鶏もも肉・根菜", "minutes": 35, "kid": "○", "src": "定番"}, {"id": "s011", "name": "豚肉と大根の煮物", "course": "主菜", "genre": "和", "main": "豚バラ・大根", "minutes": 30, "kid": "○", "src": "定番"}, {"id": "s012", "name": "鮭のちゃんちゃん焼き", "course": "主菜", "genre": "和", "main": "鮭・キャベツ", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s013", "name": "かじきの照り焼き", "course": "主菜", "genre": "和", "main": "かじき", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s014", "name": "豚しゃぶサラダ", "course": "主菜", "genre": "和", "main": "豚しゃぶ用", "minutes": 15, "kid": "○", "src": "定番"}, {"id": "s015", "name": "牛丼", "course": "主食", "genre": "和", "main": "牛こま", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s016", "name": "親子丼", "course": "主食", "genre": "和", "main": "鶏もも肉・卵", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s017", "name": "鶏そぼろ丼", "course": "主食", "genre": "和", "main": "鶏ひき肉・卵", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s018", "name": "焼きうどん", "course": "主食", "genre": "和", "main": "豚こま・うどん", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s019", "name": "ちらし寿司", "course": "主食", "genre": "和", "main": "卵・きぬさや", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s020", "name": "炊き込みご飯", "course": "主食", "genre": "和", "main": "鶏もも肉・きのこ", "minutes": 50, "kid": "○", "src": "定番"}, {"id": "s021", "name": "ハンバーグ", "course": "主菜", "genre": "洋", "main": "合いびき肉", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s022", "name": "チキンのトマト煮", "course": "主菜", "genre": "洋", "main": "鶏もも肉", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s023", "name": "クリームシチュー", "course": "主菜", "genre": "洋", "main": "鶏もも肉・じゃがいも", "minutes": 40, "kid": "◎", "src": "定番"}, {"id": "s024", "name": "ポークソテー", "course": "主菜", "genre": "洋", "main": "豚ロース", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s025", "name": "鮭のムニエル", "course": "主菜", "genre": "洋", "main": "鮭", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s026", "name": "ロールキャベツ", "course": "主菜", "genre": "洋", "main": "合いびき肉・キャベツ", "minutes": 45, "kid": "◎", "src": "定番"}, {"id": "s027", "name": "チキン南蛮", "course": "主菜", "genre": "洋", "main": "鶏もも肉", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s028", "name": "グラタン", "course": "主菜", "genre": "洋", "main": "鶏もも肉・マカロニ", "minutes": 35, "kid": "◎", "src": "定番"}, {"id": "s029", "name": "ミートボールのトマト煮", "course": "主菜", "genre": "洋", "main": "合いびき肉", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s030", "name": "タンドリーチキン", "course": "主菜", "genre": "洋", "main": "鶏もも肉", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "s031", "name": "白身魚のフライ", "course": "主菜", "genre": "洋", "main": "たら", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s032", "name": "ポトフ", "course": "主菜", "genre": "洋", "main": "ウインナー・野菜", "minutes": 40, "kid": "◎", "src": "定番"}, {"id": "s033", "name": "カレーライス", "course": "主食", "genre": "洋", "main": "豚こま・野菜", "minutes": 40, "kid": "◎", "src": "定番"}, {"id": "s034", "name": "オムライス", "course": "主食", "genre": "洋", "main": "鶏もも肉・卵", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s035", "name": "ミートソーススパゲッティ", "course": "主食", "genre": "洋", "main": "合いびき肉", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s036", "name": "ナポリタン", "course": "主食", "genre": "洋", "main": "ウインナー", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s037", "name": "ハヤシライス", "course": "主食", "genre": "洋", "main": "牛こま", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s038", "name": "ドリア", "course": "主食", "genre": "洋", "main": "鶏もも肉・ご飯", "minutes": 30, "kid": "◎", "src": "定番"}, {"id": "s039", "name": "ほうれん草のおひたし", "course": "副菜", "genre": "和", "main": "ほうれん草", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s040", "name": "ひじきの煮物", "course": "副菜", "genre": "和", "main": "ひじき", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "s041", "name": "きんぴらごぼう", "course": "副菜", "genre": "和", "main": "ごぼう・にんじん", "minutes": 15, "kid": "○", "src": "定番"}, {"id": "s042", "name": "かぼちゃの煮物", "course": "副菜", "genre": "和", "main": "かぼちゃ", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s043", "name": "だし巻き卵", "course": "副菜", "genre": "和", "main": "卵", "minutes": 10, "kid": "◎", "src": "定番"}, {"id": "s044", "name": "ブロッコリーのおかか和え", "course": "副菜", "genre": "和", "main": "ブロッコリー", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s045", "name": "小松菜と油揚げの煮びたし", "course": "副菜", "genre": "和", "main": "小松菜・油揚げ", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s046", "name": "切り干し大根の煮物", "course": "副菜", "genre": "和", "main": "切り干し大根", "minutes": 20, "kid": "○", "src": "定番"}, {"id": "s047", "name": "きゅうりとわかめの酢の物", "course": "副菜", "genre": "和", "main": "きゅうり・わかめ", "minutes": 10, "kid": "△", "src": "定番"}, {"id": "s048", "name": "さつまいものレモン煮", "course": "副菜", "genre": "和", "main": "さつまいも", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s049", "name": "ポテトサラダ", "course": "副菜", "genre": "洋", "main": "じゃがいも", "minutes": 20, "kid": "◎", "src": "定番"}, {"id": "s050", "name": "コールスロー", "course": "副菜", "genre": "洋", "main": "キャベツ", "minutes": 10, "kid": "◎", "src": "定番"}, {"id": "s051", "name": "にんじんラペ", "course": "副菜", "genre": "洋", "main": "にんじん", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s052", "name": "ブロッコリーとゆで卵のサラダ", "course": "副菜", "genre": "洋", "main": "ブロッコリー・卵", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s053", "name": "コーンバターソテー", "course": "副菜", "genre": "洋", "main": "コーン", "minutes": 5, "kid": "◎", "src": "定番"}, {"id": "s054", "name": "トマトとモッツァレラのサラダ", "course": "副菜", "genre": "洋", "main": "トマト", "minutes": 5, "kid": "○", "src": "定番"}, {"id": "s055", "name": "ほうれん草とベーコンのソテー", "course": "副菜", "genre": "洋", "main": "ほうれん草・ベーコン", "minutes": 10, "kid": "◎", "src": "定番"}, {"id": "s056", "name": "マカロニサラダ", "course": "副菜", "genre": "洋", "main": "マカロニ", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s057", "name": "豆腐とわかめの味噌汁", "course": "汁物", "genre": "和", "main": "豆腐・わかめ", "minutes": 10, "kid": "◎", "src": "定番"}, {"id": "s058", "name": "大根と油揚げの味噌汁", "course": "汁物", "genre": "和", "main": "大根・油揚げ", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s059", "name": "豚汁", "course": "汁物", "genre": "和", "main": "豚こま・根菜", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s060", "name": "かきたま汁", "course": "汁物", "genre": "和", "main": "卵", "minutes": 10, "kid": "◎", "src": "定番"}, {"id": "s061", "name": "けんちん汁", "course": "汁物", "genre": "和", "main": "根菜・豆腐", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "s062", "name": "なめこと豆腐の味噌汁", "course": "汁物", "genre": "和", "main": "なめこ・豆腐", "minutes": 10, "kid": "○", "src": "定番"}, {"id": "s063", "name": "コーンスープ", "course": "汁物", "genre": "洋", "main": "コーン", "minutes": 15, "kid": "◎", "src": "定番"}, {"id": "s064", "name": "ミネストローネ", "course": "汁物", "genre": "洋", "main": "トマト・野菜", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "s065", "name": "オニオンスープ", "course": "汁物", "genre": "洋", "main": "玉ねぎ", "minutes": 20, "kid": "○", "src": "定番"}, {"id": "s066", "name": "かぼちゃのポタージュ", "course": "汁物", "genre": "洋", "main": "かぼちゃ", "minutes": 25, "kid": "◎", "src": "定番"}, {"id": "s067", "name": "クラムチャウダー", "course": "汁物", "genre": "洋", "main": "あさり・じゃがいも", "minutes": 25, "kid": "○", "src": "定番"}, {"id": "h000", "name": "鶏むね肉とトマトの出汁煮", "course": "主菜", "genre": "和", "main": "鶏むね肉", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/64065", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h001", "name": "春菊と海苔の豆乳おひたし", "course": "副菜", "genre": "和", "main": "春菊", "minutes": 10, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/64065", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h002", "name": "豚肉とキャベツのワイン蒸し", "course": "主菜", "genre": "洋", "main": "豚肩ロース", "minutes": 40, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60856", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h003", "name": "パプリカライス", "course": "主食", "genre": "洋", "main": "米・パプリカ", "minutes": 30, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60856", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h004", "name": "鶏手羽とキャベツの酒鍋", "course": "主菜", "genre": "和", "main": "鶏手羽中", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/66543", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h005", "name": "手羽元と根菜の昆布醤油煮", "course": "主菜", "genre": "和", "main": "鶏手羽元", "minutes": 40, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61224", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h006", "name": "ほうれん草の豆乳味噌汁", "course": "汁物", "genre": "和", "main": "ほうれん草", "minutes": 10, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61224", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h007", "name": "鱈と春菊、じゃがいもの白ワイン蒸し", "course": "主菜", "genre": "洋", "main": "鱈", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60244", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h008", "name": "にんじんとハムのマスタード醤油炒め", "course": "副菜", "genre": "洋", "main": "にんじん", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60244", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h009", "name": "豚つくねと大根の柚子胡椒煮", "course": "主菜", "genre": "和", "main": "豚ひき肉", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60243", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h010", "name": "ブロッコリーのクルミ醤油和え", "course": "副菜", "genre": "和", "main": "ブロッコリー", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/60243", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h011", "name": "ごちそう野菜オムレツ", "course": "主菜", "genre": "洋", "main": "卵", "minutes": 15, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65988", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h012", "name": "カリフラワーとツナのスープ", "course": "汁物", "genre": "洋", "main": "カリフラワー・ツナ", "minutes": 40, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65988", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h013", "name": "ニラとしらすのあんかけオムレツ", "course": "主菜", "genre": "中", "main": "卵", "minutes": 15, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/52567", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h014", "name": "にんじんと海苔のナムル", "course": "副菜", "genre": "中", "main": "にんじん", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/52567", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h015", "name": "鶏肉と茄子の蕪おろし煮、梅にんにく仕立て", "course": "主菜", "genre": "和", "main": "鶏もも肉", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/52144", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h016", "name": "かぼちゃの共和え", "course": "副菜", "genre": "和", "main": "かぼちゃ", "minutes": 10, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/52144", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h017", "name": "豚肉とキャベツの塩昆布豆乳煮", "course": "主菜", "genre": "和", "main": "豚ロース", "minutes": 15, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/64636", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h018", "name": "アスパラたらこごはん", "course": "主食", "genre": "和", "main": "米・アスパラ", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/64636", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h019", "name": "豚肉ときゅうりの塩昆布炒め", "course": "主菜", "genre": "和", "main": "豚ロース", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/55623", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h020", "name": "豚肉とにんじんの甘酸っぱいからし炒め", "course": "主菜", "genre": "和", "main": "豚こま", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/82946", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h021", "name": "長ネギとしらすの炊き込み", "course": "主食", "genre": "和", "main": "米・しらす", "minutes": 5, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/82946", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h022", "name": "豚肉とトマトのピリ辛炒め", "course": "主菜", "genre": "中", "main": "豚こま", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/58330", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h023", "name": "れんこんの塩にんにく和え", "course": "副菜", "genre": "和", "main": "れんこん", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/58330", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h024", "name": "サーモンのソテー、ガーリック青のりバターソース", "course": "主菜", "genre": "洋", "main": "鮭（サーモン）", "minutes": 15, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/53464", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h025", "name": "千切りキャベツとクリームチーズの春巻き", "course": "主菜", "genre": "中", "main": "豚バラ・キャベツ", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/54414", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h026", "name": "鶏肉とじゃがいも、いんげんのオイル煮", "course": "主菜", "genre": "洋", "main": "鶏もも肉", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/81105", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h027", "name": "フライパンで作る梅あんかけつくね", "course": "主菜", "genre": "和", "main": "鶏ひき肉", "minutes": null, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/71614", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h028", "name": "豚こまの大葉から揚げ", "course": "主菜", "genre": "和", "main": "豚こま", "minutes": null, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/72472", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h029", "name": "塩鯖のワイン蒸し　キノコバターソース", "course": "主菜", "genre": "洋", "main": "塩鯖", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/69527", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h030", "name": "やわらかカブの炊き込みごはん", "course": "主食", "genre": "和", "main": "米・かぶ", "minutes": 5, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/69527", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h031", "name": "鶏と大根の梅コチュジャン煮", "course": "主菜", "genre": "和", "main": "鶏もも肉", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65260", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h032", "name": "薬味ミックスごはん", "course": "主食", "genre": "和", "main": "米・薬味", "minutes": 5, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65260", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h033", "name": "オレンジマーマレード風味のピリ辛エビマヨ", "course": "主菜", "genre": "中", "main": "えび", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65986", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h034", "name": "ゆでもやしのさっぱり和え", "course": "副菜", "genre": "和", "main": "もやし", "minutes": 5, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/65986", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h035", "name": "ささみときのこのシンプル塩炒め", "course": "主菜", "genre": "和", "main": "鶏ささみ", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61414", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h036", "name": "白菜だけクリームスープ", "course": "汁物", "genre": "洋", "main": "白菜", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61414", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h037", "name": "にんじんクリームチキンカレー", "course": "主食", "genre": "洋", "main": "鶏もも肉", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/74398", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h038", "name": "トマトとアボカドのパセリサラダ", "course": "副菜", "genre": "洋", "main": "トマト・アボカド", "minutes": 5, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/74398", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h039", "name": "まるごとチキン＆ズッキーニの炊き込み", "course": "主食", "genre": "洋", "main": "鶏もも肉", "minutes": 10, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/63193", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h040", "name": "切り干し大根とベーコンのタバスコ醤油炒め", "course": "副菜", "genre": "和", "main": "切り干し大根", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/63193", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h041", "name": "豚と大根の香味あんかけごはん", "course": "主食", "genre": "中", "main": "豚バラ肉", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/67212", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h042", "name": "小松菜の漬物風", "course": "副菜", "genre": "和", "main": "小松菜", "minutes": 5, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/67212", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h043", "name": "シンプル ルースー飯", "course": "主食", "genre": "中", "main": "豚肉", "minutes": 15, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/79254", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h044", "name": "玉ねぎと梅の香味スープ", "course": "汁物", "genre": "和", "main": "玉ねぎ", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/79254", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h045", "name": "和風クラムチャウダー", "course": "汁物", "genre": "和", "main": "あさり缶・じゃがいも", "minutes": 20, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/59596", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h046", "name": "セロリとベーコンのさっと炒め", "course": "副菜", "genre": "洋", "main": "セロリ・ベーコン", "minutes": 5, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/59596", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h047", "name": "中華風具沢山スープ", "course": "汁物", "genre": "中", "main": "豚バラ・小松菜", "minutes": 10, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61415", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h048", "name": "大根とツナのサラダ", "course": "副菜", "genre": "和", "main": "大根・ツナ", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/61415", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h049", "name": "豚とじゃがいも・えごまの葉のから揚げ", "course": "主菜", "genre": "その他", "main": "豚ロース", "minutes": 10, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/81968", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h050", "name": "鯵のアクアパッツァ", "course": "主菜", "genre": "洋", "main": "鯵", "minutes": 25, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/63784", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h051", "name": "インゲンと生姜のオイル蒸し", "course": "副菜", "genre": "洋", "main": "いんげん", "minutes": 15, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/63784", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h052", "name": "鶏むね肉の里芋ソース", "course": "主菜", "genre": "和", "main": "鶏むね肉", "minutes": 40, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/68406", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h053", "name": "トマトとしらす、大葉の夏餃子", "course": "主菜", "genre": "中", "main": "豚ひき肉", "minutes": 20, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/71514", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h054", "name": "鯖缶サラダ", "course": "副菜", "genre": "和", "main": "鯖缶", "minutes": 5, "kid": "○", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/71514", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h055", "name": "豚と白菜の梅酒蒸し", "course": "主菜", "genre": "和", "main": "豚ロース", "minutes": null, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/67015", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h056", "name": "ぶりとみょうがのバター炒め", "course": "主菜", "genre": "和", "main": "ぶり", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/58982", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h057", "name": "チキンレモンクレソン煮", "course": "主菜", "genre": "洋", "main": "鶏もも肉", "minutes": 20, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/76941", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h058", "name": "牡蠣とごぼうの醤油蒸し", "course": "主菜", "genre": "和", "main": "牡蠣", "minutes": 15, "kid": "△", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/59593", "site": "BAILA（長谷川あかりのご自愛ごはん）"}, {"id": "h059", "name": "出汁不要 とろろ昆布と海苔の卵スープ", "course": "汁物", "genre": "和", "main": "卵・とろろ昆布", "minutes": 5, "kid": "◎", "src": "長谷川あかり", "url": "https://baila.hpplus.jp/lifestyle/recipegourmet/59593", "site": "BAILA（長谷川あかりのご自愛ごはん）"}]</script>
+<script type="application/json" id="chefs">[{"id": "hasegawa-akari", "name": "長谷川あかり", "feature": "少ない材料と出汁・塩で作る、やさしい味の「ご自愛ごはん」。体をいたわる和洋の家庭料理が多い", "kid": "やさしい味で子どもも食べやすい", "count": 60}]</script>
+<script>
+{
+const R = JSON.parse(document.getElementById('recipes').textContent);
+const byId = Object.fromEntries(R.map(r => [r.id, r]));
+const CHEFS = JSON.parse(document.getElementById('chefs').textContent);
+const chef = () => (CHEFS.find(c => c.name === store.settings.chef) || CHEFS[0]).name;
+const isChef = r => r.src === chef();
+const isPro = r => r.src !== '定番';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD = ['日','月','火','水','木','金','土'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const label = s => { const d = parse(s); return (d.getMonth()+1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; };
+const side = g => g === '和' ? '和' : '洋';   // 中華・その他は洋食の側に数える
+
+// ---- 保存（Claude のデータベース。使えないときはこのブラウザだけに保存） ----
+const RULES0 = { exclude: [], prefer: [], maxMinutes: null, banIds: [], boostIds: [], summary: '' };
+const store = { plans: {}, settings: { wa: 60, kidOnly: true, hasegawa: true, chef: '長谷川あかり', scope: 'week', dishes: 3, maxMinutes: 0, req: '', rules: { ...RULES0 } }, likes: {} };
+let db = null, uid = null;
+const coll = () => db.collection('data/users/' + uid);
+async function saveDoc(key, val) {
+  if (db && uid) { try { await coll().doc(key).set({ v: JSON.stringify(val) }); return; } catch (e) {} }
+  try { localStorage.setItem('kondate:' + key, JSON.stringify(val)); } catch (e) {}
+}
+function loadLocal() {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!k.startsWith('kondate:')) continue;
+      put(k.slice(8), JSON.parse(localStorage.getItem(k)));
+    }
+  } catch (e) {}
+}
+function put(key, v) {
+  if (key === 'settings') { Object.assign(store.settings, v); store.settings.rules = { ...RULES0, ...(v.rules || {}) }; }
+  else if (key === 'likes') store.likes = v || {};
+  else if (key.startsWith('plan-')) store.plans[key.slice(5)] = v;
+}
+
+// ---- 献立の組み立て ----
+let rnd = Math.random;
+function seeded(seed) { let h = 2166136261; for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function recent(date, days) {
+  const ids = new Set(), mains = [];
+  for (let i = 1; i <= days; i++) { const p = store.plans[addDays(date, -i)]; if (p) p.items.forEach(x => { ids.add(x); if (i === 1) mains.push(byId[x]?.main || ''); }); }
+  return { ids, mains };
+}
+function waShare(date) {
+  let wa = 0, n = 0;
+  for (let i = 1; i <= 14; i++) { const p = store.plans[addDays(date, -i)]; if (p) { n++; if (p.genre === '和') wa++; } }
+  return n ? wa / n : null;
+}
+function histDays(date) { let n = 0; for (let i = 1; i <= 14; i++) if (store.plans[addDays(date, -i)]) n++; return n; }
+function pickGenre(date) {
+  const target = store.settings.wa / 100, s = waShare(date);
+  if (s === null) return rnd() < target ? '和' : '洋';
+  return s < target ? '和' : (s > target ? '洋' : (rnd() < target ? '和' : '洋'));
+}
+// 設定の「要件」から読み取った条件（食材・料理名の語、調理時間、AI が選んだ品）
+const rules = () => ({ ...RULES0, ...(store.settings.rules || {}) });
+const SYN = { '魚': ['魚','鮭','さけ','サーモン','さば','鯖','ぶり','鰤','たら','鱈','あじ','いわし','かじき','ツナ','しらす','白身','刺身','さわら','たい','鯛'], 'えび': ['えび','エビ','海老'], '海老': ['えび','エビ','海老'], 'エビ': ['えび','エビ','海老'],
+  'きのこ': ['きのこ','キノコ','しめじ','えのき','しいたけ','椎茸','まいたけ','舞茸','エリンギ','マッシュルーム','なめこ'], '肉': ['肉','ひき肉','ベーコン','ハム','ソーセージ','ウインナー'], '豚': ['豚'], '牛': ['牛'], '鶏': ['鶏','チキン','ささみ','手羽'],
+  'トマト': ['トマト'], '卵': ['卵','たまご','玉子'], 'たまご': ['卵','たまご','玉子'], 'いか': ['いか','イカ'], 'たこ': ['たこ','タコ'], '貝': ['あさり','ほたて','帆立','しじみ','牡蠣','かき'] };
+const expand = w => SYN[w] || [w];
+const hit = (r, words) => words.some(w => w && expand(w).some(x => (r.name + ' ' + r.main).includes(x)));
+function maxMin() { const a = +store.settings.maxMinutes || 0, b = +rules().maxMinutes || 0; return a && b ? Math.min(a, b) : (a || b); }
+function ok(r, rc) {
+  const u = rules();
+  if (store.likes[r.id] === -1) return false;
+  if (store.settings.kidOnly && r.kid === '△') return false;
+  if (hit(r, u.exclude) || u.banIds.includes(r.id)) return false;
+  const mm = maxMin(); if (mm && r.minutes && r.minutes > mm) return false;
+  return !rc.ids.has(r.id);
+}
+function weight(r) {
+  let w = 1;
+  if (isChef(r)) w *= store.settings.hasegawa ? 3 : 1.5;
+  else if (isPro(r)) w *= 0.6;   // ほかの料理家のレシピは控えめに混ぜる
+  if (store.likes[r.id] === 1) w *= 3;
+  if (r.kid === '◎') w *= 1.6;
+  const u = rules();
+  if (hit(r, u.prefer)) w *= 3;
+  if (u.boostIds.includes(r.id)) w *= 3;
+  return w;
+}
+function draw(list, avoid) {
+  const c = list.filter(r => !avoid.has(r.id));
+  if (!c.length) return null;
+  const tot = c.reduce((a, r) => a + weight(r), 0);
+  let x = rnd() * tot;
+  for (const r of c) { x -= weight(r); if (x <= 0) return r; }
+  return c[c.length - 1];
+}
+function candidates(course, genre, rc, strictGenre) {
+  return R.filter(r => r.course === course && ok(r, rc) && (!strictGenre || side(r.genre) === genre));
+}
+function build(date, genre) {
+  const rc = recent(date, 10), used = new Set();
+  const yMain = rc.mains.join(' ');
+  const sameMain = r => r.main && yMain && r.main.split('・').some(m => yMain.includes(m));
+  // 4回に1回くらいは、丼・カレーなど1品で主食になるものを主役にする
+  const one = rnd() < 0.28;
+  let mains = candidates(one ? '主食' : '主菜', genre, rc, true).filter(r => !sameMain(r));
+  if (!mains.length) mains = candidates('主菜', genre, rc, true);
+  const m = draw(mains, used); if (m) used.add(m.id);
+  const sideOf = c => { let l = candidates(c, genre, rc, true); if (l.filter(r => !used.has(r.id)).length < 2) l = candidates(c, genre, rc, false); return draw(l, used); };
+  const n = +store.settings.dishes || 3;
+  const s = n >= 2 ? sideOf('副菜') : null; if (s) used.add(s.id);
+  const soup = n >= 3 ? sideOf('汁物') : null; if (soup) used.add(soup.id);
+  let items = [m, s, soup].filter(Boolean);
+  // ベースの料理家のレシピを1日1品以上入れる
+  if (store.settings.hasegawa && !items.some(isChef)) {
+    for (let i = 0; i < items.length; i++) {
+      const alt = R.filter(r => isChef(r) && r.course === items[i].course && ok(r, rc) && !used.has(r.id) && (i > 0 || side(r.genre) === genre));
+      if (alt.length) { const a = draw(alt, used); used.add(a.id); items[i] = a; break; }
+    }
+  }
+  return { genre, items: items.map(r => r.id), rice: items[0]?.course !== '主食', at: Date.now() };
+}
+async function ensure(date) {
+  if (store.plans[date]) return store.plans[date];
+  rnd = seeded(date + ':' + (store.settings.wa) + ':' + (store.settings.rev || 0));
+  const p = build(date, pickGenre(date));
+  rnd = Math.random;
+  store.plans[date] = p; await saveDoc('plan-' + date, p);
+  return p;
+}
+async function reroll(date, idx) {
+  const p = store.plans[date]; if (!p) return;
+  const cur = byId[p.items[idx]], rc = recent(date, 10);
+  const used = new Set(p.items);
+  let l = R.filter(r => r.course === cur.course && ok(r, rc) && (idx > 0 || side(r.genre) === p.genre));
+  const n = draw(l, used); if (!n) return toast('ほかの候補がありません');
+  p.items[idx] = n.id; p.rice = byId[p.items[0]].course !== '主食'; p.at = Date.now();
+  await saveDoc('plan-' + date, p); render();
+}
+async function remake(date, genre) {
+  delete store.plans[date];
+  const p = build(date, genre || pickGenre(date)); store.plans[date] = p;
+  await saveDoc('plan-' + date, p); render();
+}
+
+// ---- 画面 ----
+let view = 'today', day = ymd(new Date()), q = '', fc = '', fs = '';
+const tags = r => [
+  `<span class="tag ${side(r.genre) === '和' ? 'tag-team-a' : 'tag-team-c'}">${esc(r.genre === '和' ? '和食' : r.genre === '洋' ? '洋食' : r.genre === '中' ? '中華' : 'その他')}</span>`,
+  r.kid === '◎' ? '<span class="tag tag-ok">子ども◎</span>' : r.kid === '△' ? '<span class="tag tag-warn">大人向け</span>' : '',
+  isPro(r) ? `<span class="tag ${isChef(r) ? 'tag-priority' : ''}">${esc(r.src)}</span>` : '',
+  r.minutes ? `<span class="tag">${esc(r.minutes)}分</span>` : '',
+  store.likes[r.id] === 1 ? '<span class="tag tag-info">お気に入り</span>' : ''
+].join('');
+const how = r => r.url && /^https:\/\//.test(r.url) ? r.url : 'https://cookpad.com/jp/search/' + encodeURIComponent(r.name);
+const howLabel = r => r.url ? '作り方（' + esc(r.site || '元のページ') + '）' : '作り方を探す';
+
+function vToday() {
+  const p = store.plans[day];
+  if (!p) return '<div class="card"><div class="empty">献立を用意しています…</div></div>';
+  const rows = p.items.map((id, i) => { const r = byId[id]; if (!r) return ''; return `
+    <div class="dish">
+      <div class="course">${esc(r.course)}</div>
+      <div><div class="dname">${esc(r.name)}</div><div class="meta">${tags(r)}</div>
+        <div class="meta"><a class="how" href="${esc(how(r))}" target="_blank" rel="noopener">${howLabel(r)}</a></div></div>
+      <div class="acts">
+        <button class="btn btn-secondary btn-sm" data-reroll="${i}">別の案</button>
+        <button class="btn btn-ghost btn-sm" data-like="${esc(id)}">${store.likes[id] === 1 ? 'お気に入りを外す' : 'お気に入り'}</button>
+        <button class="btn btn-ghost btn-sm" data-ban="${esc(id)}">もう出さない</button>
+      </div>
+    </div>`; }).join('');
+  const s = histDays(addDays(day, 1)) >= 3 ? waShare(addDays(day, 1)) : null;
+  return `
+  <div class="daynav"><button class="btn btn-ghost btn-sm" data-day="-1" aria-label="前の日">‹ 前の日</button>
+    <div class="d">${label(day)}${day === ymd(new Date()) ? '　今日' : ''}</div>
+    <button class="btn btn-ghost btn-sm" data-day="1" aria-label="次の日">次の日 ›</button></div>
+  <div class="summary"><span class="pill tag ${p.genre === '和' ? 'tag-team-a' : 'tag-team-c'}">今日は${p.genre === '和' ? '和食' : '洋食'}の日</span>
+    ${s !== null ? `<span class="help">直近2週間の和食：${Math.round(s * 100)}%（目標 ${store.settings.wa}%）</span>` : ''}</div>
+  <div class="card">${rows}${p.rice ? '<div class="rice">ご飯</div>' : ''}</div>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn btn-primary btn-sm" data-remake="">全部作り直す</button>
+    <button class="btn btn-secondary btn-sm" data-remake="${p.genre === '和' ? '洋' : '和'}">${p.genre === '和' ? '洋食' : '和食'}にする</button>
+  </div>`;
+}
+function weekDates() { return Array.from({ length: 7 }, (_, i) => addDays(day, i)); }
+function vWeek() {
+  const ds = weekDates();
+  const list = ds.map(d => { const p = store.plans[d]; if (!p) return ''; return `
+    <div class="wday"><div class="wd">${label(d)}<small>${p.genre === '和' ? '和食' : '洋食'}</small></div>
+      <ul>${p.items.map(id => { const r = byId[id]; return r ? `<li><span>${esc(r.course)}</span><a href="${esc(how(r))}" target="_blank" rel="noopener">${esc(r.name)}</a>${isPro(r) ? ` <span class="tag ${isChef(r) ? 'tag-priority' : ''}">${esc(r.src)}</span>` : ''}</li>` : ''; }).join('')}${p.rice ? '<li><span>主食</span>ご飯</li>' : ''}</ul></div>`; }).join('');
+  const wa = ds.filter(d => store.plans[d]?.genre === '和').length;
+  const shop = {};
+  ds.forEach(d => (store.plans[d]?.items || []).forEach(id => (byId[id]?.main || '').split('・').forEach(m => { m = m.trim(); if (m) shop[m] = (shop[m] || 0) + 1; })));
+  const shopList = Object.entries(shop).sort((a, b) => b[1] - a[1]);
+  return `
+  <div class="summary"><strong>${label(ds[0])}〜${label(ds[6])}</strong>
+    <span class="help">和食 ${wa}日・洋食 ${7 - wa}日（目標 和食${store.settings.wa}%）</span></div>
+  <div class="ratio" aria-hidden="true"><i style="width:${wa / 7 * 100}%;background:var(--team-a)"></i><i style="width:${(7 - wa) / 7 * 100}%;background:var(--team-c)"></i></div>
+  <div class="card" style="margin-top:12px"><div class="week">${list}</div></div>
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 24px"><button class="btn btn-secondary btn-sm" id="weekRemake">この1週間を作り直す</button></div>
+  <div class="card"><div class="card-head"><div class="card-title">買うもの（主な食材）</div><button class="btn btn-ghost btn-sm" id="copyShop">コピー</button></div>
+    <ul class="shop">${shopList.map(([m, n]) => `<li>${esc(m)}${n > 1 ? `（${n}回）` : ''}</li>`).join('')}</ul>
+    <div class="help">主な食材だけです。調味料や分量は、それぞれの作り方のページで確かめてください。</div></div>`;
+}
+function vRecipes() {
+  const order = { '主菜': 0, '主食': 1, '副菜': 2, '汁物': 3 };
+  const l = R.slice().sort((x, y) => (isChef(x) ? 0 : isPro(x) ? 1 : 2) - (isChef(y) ? 0 : isPro(y) ? 1 : 2) || order[x.course] - order[y.course]).filter(r => (!q || (r.name + r.main).includes(q)) && (!fc || r.course === fc) && (!fs || (fs.startsWith('chef:') ? r.src === fs.slice(5) : fs === 'like' ? store.likes[r.id] === 1 : fs === 'ban' ? store.likes[r.id] === -1 : side(r.genre) === fs)));
+  const nH = R.filter(isChef).length;
+  return `
+  <div class="filters">
+    <input class="field" id="q" placeholder="料理名・食材で探す" value="${esc(q)}">
+    <select class="field" id="fc"><option value="">すべての品</option>${['主菜','主食','副菜','汁物'].map(c => `<option ${fc === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <select class="field" id="fs"><option value="">すべて</option>${[...CHEFS.map(c => ['chef:' + c.name, c.name]), ['chef:定番', '定番の家庭料理'], ['和','和食'],['洋','洋食・中華'],['like','お気に入り'],['ban','もう出さない']].map(([v, t]) => `<option value="${v}" ${fs === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
+  </div>
+  <div class="help" style="margin-bottom:8px">${l.length}品（全${R.length}品のうち、ベースの${esc(chef())}さんのレシピ ${nH}品）</div>
+  <div class="card"><div class="rlist">${l.map(r => `
+    <div class="rrow"><div><div class="dname"><a href="${esc(how(r))}" target="_blank" rel="noopener">${esc(r.name)}</a></div><div class="meta"><span class="tag">${esc(r.course)}</span>${tags(r)}</div></div>
+      <div class="acts">${store.likes[r.id] === -1 ? `<button class="btn btn-ghost btn-sm" data-unban="${esc(r.id)}">また出す</button>` : `<button class="btn btn-ghost btn-sm" data-like="${esc(r.id)}">${store.likes[r.id] === 1 ? 'お気に入りを外す' : 'お気に入り'}</button>`}</div></div>`).join('') || '<div class="empty">合うレシピがありません</div>'}</div></div>`;
+}
+function vSettings() {
+  const st = store.settings, u = rules();
+  const chip = (kind, w, label) => `<span class="tag ${kind === 'exclude' ? 'tag-warn' : 'tag-ok'}">${esc(label)}<button data-unrule="${kind}" data-w="${esc(w)}" aria-label="${esc(label)}を外す">×</button></span>`;
+  const chips = [
+    ...u.exclude.map(w => chip('exclude', w, w + 'を出さない')),
+    ...u.prefer.map(w => chip('prefer', w, w + 'を多めに')),
+    u.maxMinutes ? chip('maxMinutes', '', u.maxMinutes + '分以内') : '',
+    u.banIds.length ? chip('banIds', '', '合わない品 ' + u.banIds.length + '品を外す') : '',
+    u.boostIds.length ? chip('boostIds', '', '合う品 ' + u.boostIds.length + '品を多めに') : ''
+  ].join('');
+  const chefList = CHEFS.map(c => `<label class="chef ${c.name === chef() ? 'on' : ''}"><input type="radio" name="chef" value="${esc(c.name)}" ${c.name === chef() ? 'checked' : ''}>
+      <span><strong>${esc(c.name)}</strong>${c.name === '長谷川あかり' ? '<span class="tag tag-priority">既定</span>' : ''}<span class="tag">${c.count}品</span>
+      <span class="help" style="display:block">${esc(c.feature)}</span>${c.kid ? `<span class="help" style="display:block">子ども：${esc(c.kid)}</span>` : ''}</span></label>`).join('');
+  return `<div class="card"><div class="set">
+    <div><label for="scope">設定を変えたときに作り直す範囲</label>
+      <div class="segment-toggle" role="radiogroup" id="scope">${SCOPES.map(([v, t]) => `<button class="segment-btn ${st.scope === v ? 'active' : ''}" data-scope="${v}" role="radio" aria-checked="${st.scope === v}">${t}</button>`).join('')}</div>
+      <div class="help">${esc(scopeHelp())}</div></div>
+    <div><label>ベースにする料理家</label>
+      <div class="chefs">${chefList}</div>
+      <div class="help">選んだ料理家のレシピを中心に、ほかの料理家と定番の家庭料理を少し混ぜます。</div></div>
+    <div><label for="req">要件（自由に書いてください）</label>
+      <div class="req"><textarea class="field" id="req" placeholder="例：えびは出さない、魚を多めに、平日は20分以内、きのこは子どもが苦手">${esc(st.req || '')}</textarea>
+        <button class="btn btn-primary btn-sm" id="reqApply">反映する</button></div>
+      <div class="help" id="reqNote">${esc(u.summary || '書くと、今日からの献立にすぐ反映します。食材の「なし・苦手・抜き」「多め」「〇分以内」を読み取ります。' + (sampleFn ? '「反映する」を押すと、AI が細かい要件まで読み取ります。' : ''))}</div>
+      <div class="chips" id="reqChips">${chips}</div></div>
+    <div><label for="wa">和食の割合：<span id="waV">${st.wa}</span>%（洋食 <span id="yoV">${100 - st.wa}</span>%）</label>
+      <input type="range" id="wa" min="0" max="100" step="10" value="${st.wa}">
+      <div class="help">直近2週間の献立がこの割合に近づくように、和食の日と洋食の日を決めます。中華は洋食の側に数えます。</div></div>
+    <div class="two">
+      <div><label for="dishes">品数</label>
+        <select class="field" id="dishes">${[[3,'主菜・副菜・汁物（3品）'],[2,'主菜・副菜（2品）'],[1,'主菜だけ（1品）']].map(([v, t]) => `<option value="${v}" ${+st.dishes === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div><label for="maxMinutes">調理時間の上限</label>
+        <select class="field" id="maxMinutes">${[[0,'決めない'],[15,'15分以内'],[20,'20分以内'],[30,'30分以内'],[45,'45分以内']].map(([v, t]) => `<option value="${v}" ${+st.maxMinutes === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div><label><input type="checkbox" id="kidOnly" ${st.kidOnly ? 'checked' : ''}> 子どもが食べやすいものだけ出す</label>
+      <div class="help">辛い・酸っぱい・香りの強いものなど「大人向け」の印の料理を出しません。</div></div>
+    <div><label><input type="checkbox" id="hasegawa" ${st.hasegawa ? 'checked' : ''}> ベースの料理家（${esc(chef())}さん）のレシピを1日1品以上入れる</label>
+      <div class="help">作り方は元のページ（雑誌・料理サイト）で見られます。</div></div>
+    <div class="help">変えるとすぐ、上で選んだ範囲の献立を作り直します（過去の日と範囲の外はそのまま）。いま出せる品：<strong class="num" id="poolN">${R.filter(r => ok(r, { ids: new Set() })).length}</strong>品</div>
+  </div></div>`;
+}
+// ---- 要件の読み取り ----
+// 「きのこは子どもが苦手」→「きのこ」：最初の「は・が・を」の前を食材とみなす
+const subj = t => { t = t.replace(/^(平日|休日|週末|夜|夕食)(は|に)?/, '').trim(); const m = t.match(/^(.+?)(?:は|が|を|も)/); return (m ? m[1] : t).replace(/(は|が|を|も)$/, '').trim(); };
+function parseReq(text) {
+  const out = { ...RULES0, exclude: [], prefer: [] };
+  for (let part of String(text || '').split(/[、,，。\n・;；]+/)) {
+    part = part.trim(); if (!part) continue;
+    const m = part.match(/(\d+)\s*分(以内|まで|以下)?/);
+    if (m && /以内|まで|以下|分で/.test(part)) { out.maxMinutes = +m[1]; continue; }
+    const ex = part.match(/^(.+?)(は|が|を)?\s*(なし|無し|抜き|ぬき|苦手|嫌い|きらい|NG|ダメ|だめ|出さない|入れない|使わない|食べない|食べられない|アレルギー)/);
+    if (ex) { out.exclude.push(subj(ex[1])); continue; }
+    const pr = part.match(/^(.+?)(を|は|が)?\s*(多め|多く|増やす|増やして|好き|大好き|たくさん|入れたい|食べたい)/);
+    if (pr) { out.prefer.push(subj(pr[1])); continue; }
+  }
+  out.exclude = [...new Set(out.exclude.filter(Boolean))]; out.prefer = [...new Set(out.prefer.filter(Boolean))];
+  return out;
+}
+let sampleFn = null;
+async function aiReq(text) {
+  if (!sampleFn || !text.trim()) return null;
+  const list = R.map(r => [r.id, r.name, r.course, r.genre, r.main, r.minutes || '', r.kid].join('\t')).join('\n');
+  const prompt = `家庭の夕食の献立アプリです。家族が書いた「要件」を、献立の条件に変えてください。
+要件：
+${text}
+
+レシピ一覧（id<TAB>料理名<TAB>品<TAB>ジャンル<TAB>主な食材<TAB>調理分<TAB>子ども向け度 ◎○△）：
+${list}
+
+次の JSON だけを返してください：
+{"exclude":[出さない食材・料理名の語], "prefer":[多めにしたい食材・料理名の語], "maxMinutes":調理時間の上限の分（無ければ null）, "banIds":[要件に合わないレシピの id], "boostIds":[要件に特によく合うレシピの id], "wa":和食の割合を0〜100で指定された場合だけ数（無ければ null）, "summary":"読み取った条件を、家族に見せる日本語1文で"}
+語は料理名・食材の表記に合わせて短く（例：「えび」「きのこ」）。要件に書かれていないことは入れない。`;
+  return await sampleFn.json(prompt, { modelTier: 'default' });
+}
+async function applySettings(msg) {
+  store.settings.rev = (store.settings.rev || 0) + 1;
+  await saveDoc('settings', store.settings);
+  // 選んだ範囲（今日だけ／今日から1週間／今日から月末まで）の献立を、新しい条件で作り直す。範囲の外と過去の日は残す
+  const today = ymd(new Date());
+  const ds = scopeDates();
+  for (const d of ds) delete store.plans[d];
+  for (const d of ds) await ensure(d);
+  if (day < today) day = today;
+  if (view === 'settings') {
+    const n = $('#poolN'); if (n) n.textContent = R.filter(r => ok(r, { ids: new Set() })).length;
+  } else render();
+  if (msg) toast(msg);
+}
+const SCOPES = [['day', 'その日だけ'], ['week', '1週間'], ['month', '1か月']];
+function scopeDates() {
+  const today = ymd(new Date()), sc = store.settings.scope || 'week';
+  if (sc === 'day') return [day >= today ? day : today];
+  if (sc === 'week') return Array.from({ length: 7 }, (_, i) => addDays(today, i));
+  const d = parse(today), end = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)), out = [];
+  for (let x = today; x <= end; x = addDays(x, 1)) out.push(x);
+  return out;
+}
+function scopeHelp() {
+  const ds = scopeDates();
+  return ds.length === 1 ? label(ds[0]) + 'の献立だけを作り直します。ほかの日はそのままです。' : label(ds[0]) + '〜' + label(ds[ds.length - 1]) + '（' + ds.length + '日分）の献立を作り直します。';
+}
+let reqTimer = null;
+async function setReq(text, useAI) {
+  store.settings.req = text;
+  const local = parseReq(text);
+  store.settings.rules = { ...local, summary: '' };
+  if (useAI && sampleFn && text.trim()) {
+    $('#reqNote').textContent = 'AI が要件を読み取っています…';
+    try {
+      const a = await aiReq(text);
+      if (a && typeof a === 'object') {
+        const ids = v => Array.isArray(v) ? v.filter(x => byId[x]) : [];
+        const words = v => Array.isArray(v) ? v.map(String).map(x => x.trim()).filter(Boolean).slice(0, 30) : [];
+        store.settings.rules = {
+          exclude: [...new Set([...local.exclude, ...words(a.exclude)])], prefer: [...new Set([...local.prefer, ...words(a.prefer)])],
+          maxMinutes: +a.maxMinutes || local.maxMinutes || null, banIds: ids(a.banIds), boostIds: ids(a.boostIds),
+          summary: typeof a.summary === 'string' ? a.summary.slice(0, 200) : ''
+        };
+        if (a.wa !== null && a.wa !== undefined && +a.wa >= 0 && +a.wa <= 100) store.settings.wa = Math.round(+a.wa / 10) * 10;
+      }
+    } catch (e) { if (e && e.code === 'not_granted') sampleFn = null; }
+  }
+  await applySettings(useAI ? '要件を反映して、献立を作り直しました' : null);
+  if (view === 'settings') render();
+}
+function render() {
+  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.view === view); t.classList.toggle('active', t.dataset.view === view); });
+  for (const v of ['today', 'week', 'recipes', 'settings']) $('#v-' + v).classList.toggle('hide', v !== view);
+  const el = $('#v-' + view);
+  el.innerHTML = view === 'today' ? vToday() : view === 'week' ? vWeek() : view === 'recipes' ? vRecipes() : vSettings();
+}
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), 2200); }
+async function go(v) { view = v; if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.view) return go(b.dataset.view);
+  if (b.dataset.day) { day = addDays(day, +b.dataset.day); await ensure(day); return render(); }
+  if (b.dataset.reroll !== undefined) return reroll(day, +b.dataset.reroll);
+  if (b.dataset.remake !== undefined) return remake(day, b.dataset.remake);
+  if (b.dataset.like) { store.likes[b.dataset.like] = store.likes[b.dataset.like] === 1 ? 0 : 1; await saveDoc('likes', store.likes); return render(); }
+  if (b.dataset.ban) { store.likes[b.dataset.ban] = -1; await saveDoc('likes', store.likes); toast('「' + byId[b.dataset.ban].name + '」はもう出しません'); const p = store.plans[day]; const i = p?.items.indexOf(b.dataset.ban); if (i >= 0) return reroll(day, i); return render(); }
+  if (b.dataset.unban) { store.likes[b.dataset.unban] = 0; await saveDoc('likes', store.likes); return render(); }
+  if (b.id === 'weekRemake') { for (const d of weekDates()) delete store.plans[d]; for (const d of weekDates()) { const p = build(d, pickGenre(d)); store.plans[d] = p; await saveDoc('plan-' + d, p); } return render(); }
+  if (b.dataset.scope) { store.settings.scope = b.dataset.scope; await saveDoc('settings', store.settings); return render(); }
+  if (b.id === 'reqApply') { clearTimeout(reqTimer); return setReq($('#req').value, true); }
+  if (b.dataset.unrule) {
+    const k = b.dataset.unrule, u = rules();
+    if (k === 'exclude' || k === 'prefer') u[k] = u[k].filter(w => w !== b.dataset.w); else u[k] = k === 'maxMinutes' ? null : [];
+    u.summary = ''; store.settings.rules = u; await applySettings('条件を外して、献立を作り直しました'); return render();
+  }
+  if (b.id === 'copyShop') { const t = [...document.querySelectorAll('.shop li')].map(li => '・' + li.textContent).join('\n'); try { await navigator.clipboard.writeText(t); toast('コピーしました'); } catch (err) { toast('コピーできませんでした'); } }
+});
+document.addEventListener('input', async e => {
+  const t = e.target;
+  if (t.id === 'q') { q = t.value.trim(); const pos = t.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }
+  if (t.id === 'wa') { $('#waV').textContent = t.value; $('#yoV').textContent = 100 - t.value; }
+  if (t.id === 'req') { clearTimeout(reqTimer); const v = t.value; reqTimer = setTimeout(async () => {
+    // 書いている途中は、手元の読み取りだけですぐ反映する（入力欄は描き直さない）
+    store.settings.req = v; store.settings.rules = { ...parseReq(v), summary: '' };
+    await applySettings(null);
+    const u = rules(); const c = $('#reqChips');
+    if (c) c.innerHTML = [...u.exclude.map(w => `<span class="tag tag-warn">${esc(w)}を出さない</span>`), ...u.prefer.map(w => `<span class="tag tag-ok">${esc(w)}を多めに</span>`), u.maxMinutes ? `<span class="tag tag-ok">${u.maxMinutes}分以内</span>` : ''].join('');
+  }, 700); }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'fc') { fc = t.value; render(); }
+  if (t.id === 'fs') { fs = t.value; render(); }
+  if (t.id === 'wa') { store.settings.wa = +t.value; await applySettings('和食の割合を' + t.value + '%にして、献立を作り直しました'); }
+  if (t.id === 'kidOnly' || t.id === 'hasegawa') { store.settings[t.id] = t.checked; await applySettings('献立を作り直しました'); }
+  if (t.name === 'chef') { store.settings.chef = t.value; await applySettings('ベースを' + t.value + 'さんにして、献立を作り直しました'); return render(); }
+  if (t.id === 'dishes' || t.id === 'maxMinutes') { store.settings[t.id] = +t.value; await applySettings('献立を作り直しました'); }
+});
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['today','week','recipes','settings'].includes(h) && h !== view) go(h); });
+
+async function start() {
+  loadLocal();
+  const h = location.hash.slice(1); if (['today','week','recipes','settings'].includes(h)) view = h;
+  render();
+  // Claude のデータベース（ほかの端末からも同じ献立が見える）
+  const timer = new Promise(r => setTimeout(() => r(null), 10000));
+  try {
+    const [d, u] = await Promise.race([Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]), timer.then(() => [null, null])]);
+    if (d && u) {
+      uid = await u.id(); db = d;
+      const snap = await coll().get();
+      snap.docs.forEach(s => { try { put(s.id, JSON.parse(s.data().v)); } catch (e) {} });
+      $('#saveNote').textContent = '献立・お気に入り・設定は、持ち主のアカウントに保存しています（ほかの端末でも同じものが見られます）。';
+    } else $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。';
+  } catch (e) { $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。'; }
+  // 要件を AI で読み取る（使えないときは手元の読み取りだけ）
+  Promise.resolve(window.claude?.use?.('sample')).then(sp => { if (sp) { sampleFn = sp; if (view === 'settings' && document.activeElement?.id !== 'req') render(); } }).catch(() => {});
+  await go(view);
+}
+start();
+}
+</script>
+</body>
+</html>
