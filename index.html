@@ -436,6 +436,7 @@ body{margin:0;background:var(--surface-page);color:var(--text-body);font-family:
 .shop{columns:2 200px;margin:0;padding-left:18px}
 .rlist{display:grid;gap:0}
 .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0;border-top:1px solid var(--line-soft);align-items:center}
+.rrow:first-child{border-top:0}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .filters .field{width:auto;flex:1 1 180px}
 .set{display:grid;gap:20px}
@@ -499,7 +500,7 @@ const label = s => { const d = parse(s); return (d.getMonth()+1) + '月' + d.get
 const side = g => g === '和' ? '和' : '洋';   // 中華・その他は洋食の側に数える
 
 // ---- 保存（Claude のデータベース。使えないときはこのブラウザだけに保存） ----
-const RULES0 = { exclude: [], prefer: [], maxMinutes: null, banIds: [], boostIds: [], summary: '' };
+const RULES0 = { exclude: [], prefer: [], maxMinutes: null, banIds: [], boostIds: [], preferChefs: [], excludeChefs: [], unknownChefs: [], summary: '' };
 const store = { plans: {}, settings: { wa: 60, kidOnly: true, hasegawa: true, chef: '長谷川あかり', scope: 'week', dishes: 3, maxMinutes: 0, req: '', rules: { ...RULES0 } }, likes: {} };
 let db = null, uid = null;
 const coll = () => db.collection('data/users/' + uid);
@@ -552,7 +553,7 @@ function ok(r, rc) {
   const u = rules();
   if (store.likes[r.id] === -1) return false;
   if (store.settings.kidOnly && r.kid === '△') return false;
-  if (hit(r, u.exclude) || u.banIds.includes(r.id)) return false;
+  if (hit(r, u.exclude) || u.banIds.includes(r.id) || u.excludeChefs.includes(r.src)) return false;
   const mm = maxMin(); if (mm && r.minutes && r.minutes > mm) return false;
   return !rc.ids.has(r.id);
 }
@@ -564,6 +565,7 @@ function weight(r) {
   if (r.kid === '◎') w *= 1.6;
   const u = rules();
   if (hit(r, u.prefer)) w *= 3;
+  if (u.preferChefs.includes(r.src) && !isChef(r)) w *= 10;   // 要件に名前を書いた料理家は、ベースに近いくらい多めに
   if (u.boostIds.includes(r.id)) w *= 3;
   return w;
 }
@@ -702,6 +704,8 @@ function vSettings() {
   const st = store.settings, u = rules();
   const chip = (kind, w, label) => `<span class="tag ${kind === 'exclude' ? 'tag-warn' : 'tag-ok'}">${esc(label)}<button data-unrule="${kind}" data-w="${esc(w)}" aria-label="${esc(label)}を外す">×</button></span>`;
   const chips = [
+    ...u.preferChefs.map(w => chip('preferChefs', w, w + 'さんのレシピを多めに')),
+    ...u.excludeChefs.map(w => chip('excludeChefs', w, w + 'さんのレシピは出さない')),
     ...u.exclude.map(w => chip('exclude', w, w + 'を出さない')),
     ...u.prefer.map(w => chip('prefer', w, w + 'を多めに')),
     u.maxMinutes ? chip('maxMinutes', '', u.maxMinutes + '分以内') : '',
@@ -721,7 +725,7 @@ function vSettings() {
     <div><label for="req">要件（自由に書いてください）</label>
       <div class="req"><textarea class="field" id="req" placeholder="例：えびは出さない、魚を多めに、平日は20分以内、きのこは子どもが苦手">${esc(st.req || '')}</textarea>
         <button class="btn btn-primary btn-sm" id="reqApply">反映する</button></div>
-      <div class="help" id="reqNote">${esc(u.summary || '書くと、今日からの献立にすぐ反映します。食材の「なし・苦手・抜き」「多め」「〇分以内」を読み取ります。' + (sampleFn ? '「反映する」を押すと、AI が細かい要件まで読み取ります。' : ''))}</div>
+      <div class="help" id="reqNote">${esc(u.summary || '書くと、今日からの献立にすぐ反映します。食材の「なし・苦手・抜き」「多め」「〇分以内」と、好きな料理家の名前（一覧の9人）を読み取ります。' + (sampleFn ? '「反映する」を押すと、AI が細かい要件まで読み取ります。' : ''))}</div>
       <div class="chips" id="reqChips">${chips}</div></div>
     <div><label for="wa">和食の割合：<span id="waV">${st.wa}</span>%（洋食 <span id="yoV">${100 - st.wa}</span>%）</label>
       <input type="range" id="wa" min="0" max="100" step="10" value="${st.wa}">
@@ -742,18 +746,30 @@ function vSettings() {
 // ---- 要件の読み取り ----
 // 「きのこは子どもが苦手」→「きのこ」：最初の「は・が・を」の前を食材とみなす
 const subj = t => { t = t.replace(/^(平日|休日|週末|夜|夕食)(は|に)?/, '').trim(); const m = t.match(/^(.+?)(?:は|が|を|も)/); return (m ? m[1] : t).replace(/(は|が|を|も)$/, '').trim(); };
+// 料理家の呼び方（名字・名前・愛称でも分かるように）
+const ALIAS = { '長谷川あかり': ['長谷川', 'あかり'], '山本ゆり': ['山本ゆり', 'ゆりさん', 'syunkon', '山本'], 'リュウジ': ['リュウジ', 'りゅうじ', 'バズレシピ'], '栗原はるみ': ['栗原', 'はるみ'],
+  '土井善晴': ['土井', '善晴'], '有賀薫': ['有賀', '薫'], 'タサン志麻': ['志麻', 'タサン', 'しまさん'], 'Mizuki': ['mizuki', 'みずき', 'ミズキ'], '小林カツ代': ['カツ代', '小林'] };
+const NEG = /(なし|無し|抜き|苦手|嫌い|きらい|NG|ダメ|だめ|出さない|いらない|要らない|やめ)/;
+function chefIn(part) { const low = part.toLowerCase(); return CHEFS.map(c => c.name).find(n => low.includes(n.toLowerCase()) || (ALIAS[n] || []).some(a => low.includes(a.toLowerCase()))); }
 function parseReq(text) {
-  const out = { ...RULES0, exclude: [], prefer: [] };
-  for (let part of String(text || '').split(/[、,，。\n・;；]+/)) {
+  const out = { ...RULES0, exclude: [], prefer: [], preferChefs: [], excludeChefs: [], unknownChefs: [] };
+  for (let part of String(text || '').split(/[、,，。\n;；]+/)) {
     part = part.trim(); if (!part) continue;
+    // 料理家の名前：書いてあれば、その料理家のレシピを多めに（「出さない」などがあれば外す）
+    const c = chefIn(part);
+    if (c) { (NEG.test(part) ? out.excludeChefs : out.preferChefs).push(c); continue; }
+    const who = part.match(/^([^\s]{2,10}?)(さん|先生)/);
+    if (who && /料理|レシピ|好き|多め|さん$|先生$/.test(part)) { out.unknownChefs.push(who[1]); continue; }
     const m = part.match(/(\d+)\s*分(以内|まで|以下)?/);
     if (m && /以内|まで|以下|分で/.test(part)) { out.maxMinutes = +m[1]; continue; }
     const ex = part.match(/^(.+?)(は|が|を)?\s*(なし|無し|抜き|ぬき|苦手|嫌い|きらい|NG|ダメ|だめ|出さない|入れない|使わない|食べない|食べられない|アレルギー)/);
-    if (ex) { out.exclude.push(subj(ex[1])); continue; }
+    if (ex) { out.exclude.push(...subj(ex[1]).split(/[・と&＆や]/)); continue; }
     const pr = part.match(/^(.+?)(を|は|が)?\s*(多め|多く|増やす|増やして|好き|大好き|たくさん|入れたい|食べたい)/);
-    if (pr) { out.prefer.push(subj(pr[1])); continue; }
+    if (pr) { out.prefer.push(...subj(pr[1]).split(/[・と&＆や]/)); continue; }
   }
   out.exclude = [...new Set(out.exclude.filter(Boolean))]; out.prefer = [...new Set(out.prefer.filter(Boolean))];
+  out.preferChefs = [...new Set(out.preferChefs)]; out.excludeChefs = [...new Set(out.excludeChefs)]; out.unknownChefs = [...new Set(out.unknownChefs)];
+  if (out.unknownChefs.length) out.summary = out.unknownChefs.map(n => n + 'さん').join('・') + 'のレシピはまだ一覧にありません（一覧の9人は名前を書くと多めに出します）。';
   return out;
 }
 let sampleFn = null;
@@ -803,7 +819,7 @@ let reqTimer = null;
 async function setReq(text, useAI) {
   store.settings.req = text;
   const local = parseReq(text);
-  store.settings.rules = { ...local, summary: '' };
+  store.settings.rules = { ...local };
   if (useAI && sampleFn && text.trim()) {
     $('#reqNote').textContent = 'AI が要件を読み取っています…';
     try {
@@ -814,6 +830,7 @@ async function setReq(text, useAI) {
         store.settings.rules = {
           exclude: [...new Set([...local.exclude, ...words(a.exclude)])], prefer: [...new Set([...local.prefer, ...words(a.prefer)])],
           maxMinutes: +a.maxMinutes || local.maxMinutes || null, banIds: ids(a.banIds), boostIds: ids(a.boostIds),
+          preferChefs: local.preferChefs, excludeChefs: local.excludeChefs, unknownChefs: local.unknownChefs,
           summary: typeof a.summary === 'string' ? a.summary.slice(0, 200) : ''
         };
         if (a.wa !== null && a.wa !== undefined && +a.wa >= 0 && +a.wa <= 100) store.settings.wa = Math.round(+a.wa / 10) * 10;
@@ -846,7 +863,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'reqApply') { clearTimeout(reqTimer); return setReq($('#req').value, true); }
   if (b.dataset.unrule) {
     const k = b.dataset.unrule, u = rules();
-    if (k === 'exclude' || k === 'prefer') u[k] = u[k].filter(w => w !== b.dataset.w); else u[k] = k === 'maxMinutes' ? null : [];
+    if (['exclude', 'prefer', 'preferChefs', 'excludeChefs'].includes(k)) u[k] = u[k].filter(w => w !== b.dataset.w); else u[k] = k === 'maxMinutes' ? null : [];
     u.summary = ''; store.settings.rules = u; await applySettings('条件を外して、献立を作り直しました'); return render();
   }
   if (b.id === 'copyShop') { const t = [...document.querySelectorAll('.shop li')].map(li => '・' + li.textContent).join('\n'); try { await navigator.clipboard.writeText(t); toast('コピーしました'); } catch (err) { toast('コピーできませんでした'); } }
@@ -857,10 +874,11 @@ document.addEventListener('input', async e => {
   if (t.id === 'wa') { $('#waV').textContent = t.value; $('#yoV').textContent = 100 - t.value; }
   if (t.id === 'req') { clearTimeout(reqTimer); const v = t.value; reqTimer = setTimeout(async () => {
     // 書いている途中は、手元の読み取りだけですぐ反映する（入力欄は描き直さない）
-    store.settings.req = v; store.settings.rules = { ...parseReq(v), summary: '' };
+    store.settings.req = v; store.settings.rules = parseReq(v);
     await applySettings(null);
     const u = rules(); const c = $('#reqChips');
-    if (c) c.innerHTML = [...u.exclude.map(w => `<span class="tag tag-warn">${esc(w)}を出さない</span>`), ...u.prefer.map(w => `<span class="tag tag-ok">${esc(w)}を多めに</span>`), u.maxMinutes ? `<span class="tag tag-ok">${u.maxMinutes}分以内</span>` : ''].join('');
+    const nt = $('#reqNote'); if (nt && u.summary) nt.textContent = u.summary;
+    if (c) c.innerHTML = [...u.preferChefs.map(w => `<span class="tag tag-ok">${esc(w)}さんのレシピを多めに</span>`), ...u.excludeChefs.map(w => `<span class="tag tag-warn">${esc(w)}さんのレシピは出さない</span>`), ...u.exclude.map(w => `<span class="tag tag-warn">${esc(w)}を出さない</span>`), ...u.prefer.map(w => `<span class="tag tag-ok">${esc(w)}を多めに</span>`), u.maxMinutes ? `<span class="tag tag-ok">${u.maxMinutes}分以内</span>` : ''].join('');
   }, 700); }
 });
 document.addEventListener('change', async e => {
