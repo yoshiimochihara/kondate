@@ -518,7 +518,8 @@ const DET = JSON.parse(document.getElementById('details').textContent || '{}');
 const FB_URL = ''.startsWith('https://') ? '' : '';
 const WEB_URL = 'https://yoshiimochihara.github.io/kondate/';
 // 設定（管理画面）は持ち主だけ。公開版は合言葉（#owner=…）を覚えた端末だけ、Claude 版は持ち主の Artifact なので表示する
-const isOwner = () => !FB_URL || !!(() => { try { return JSON.parse(localStorage.getItem('kondate:adminKey')); } catch (e) { return ''; } })();
+const IS_WEB = true;
+const isOwner = () => !IS_WEB || !!(() => { try { return JSON.parse(localStorage.getItem('kondate:adminKey')); } catch (e) { return ''; } })();
 const chef = () => (CHEFS.find(c => c.name === store.settings.chef) || CHEFS[0]).name;
 const isChef = r => r.src === chef();
 const isPro = r => r.src !== '定番';
