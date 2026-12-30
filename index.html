@@ -461,6 +461,8 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .fb:first-of-type{border-top:0}
 .fbt{margin-top:6px;white-space:pre-wrap;color:var(--text-ink)}
 .fba{display:grid;gap:8px;margin-top:8px}
+.risk{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--surface-sunken);font-size:13px;color:var(--text-muted,#555)}.risk ul{margin:4px 0 0;padding-left:18px}.risk li{margin:2px 0}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-right:4px}.chk input{width:18px;height:18px}
 .links{gap:16px}
 .photo{display:block;margin:16px 0 4px}
 .photo img{display:block;width:100%;max-width:560px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--surface-sunken)}
@@ -1025,6 +1027,30 @@ async function postFb(body) {
   const r = await fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
   return r.json();
 }
+// フィードバックごとに、反映したときの全体の仕様へのリスク・留意点を自動で出す（持ち主の画面だけ）。仕様（README）の決まりと照らす
+const FB_RISKS = [
+  [/料理家|レシピ.*(増|追加)|増やして|追加して|新しい(料理|レシピ)/, 'レシピの追加は「材料と自分の言葉で言い換えた手順だけ、写真は元サイトの画像を表示するだけ（複製しない）」の決まりで取り込む。料理家を足すと、優先1・2・3の出やすさ（8:3:1.2）と料理家ごとの件数の打ち消しの効き方が変わる'],
+  [/出さない|除外|苦手|嫌い|アレルギ|抜いて|入れないで/, '持ち主の設定（要件）に入れると、公開版を使う全員の献立から消える。1人の好みなら、その人の端末の「もう出さない」で足りる'],
+  [/アレルギ/, 'アレルギーは材料名の書き方の違い（例：小麦粉／薄力粉、えび／桜えび）で漏れるおそれがある。完全に除けるとは約束できないので、画面でも「目安」と伝える必要がある'],
+  [/LINE|ライン|通知|送って|送信/, 'LINE は公式アカウントから送る仕組み。無料の枠（月200通）を超えると費用がかかり、1人1日30通・1通1000字の上限もある。LINE のパスワード・ID は受け取らない決まりは変えない'],
+  [/名前|メール|登録|ログイン|アカウント|個人|住所|電話/, '集める個人情報を増やすほど、持ち主の保存先（スプレッドシート）で守る責任が増える。今は名前・メール・LINE の表示名まで'],
+  [/時間|時短|簡単|早く|分以内|手軽/, '調理時間はレシピに書かれた値で判定している。書かれていない品は時間の条件から外れる'],
+  [/写真|画像|動画/, '写真は元サイトの画像URLを表示するだけで複製しない（権利のため）。元サイトが画像を消すと表示されなくなる'],
+  [/分量|人数|人前|買い物|材料/, '分量はレシピに書かれた人数のまま。人数で掛け算すると「少々」「1/2個」などが崩れ、買い物リストの合計もずれる'],
+  [/和食|洋食|中華|韓国|エスニック|ジャンル|割合/, '和食の割合・洋食/和食の切り替えと重なる。ジャンルを足すと、料理家ごとのレシピの偏り（ジャンルの少ない料理家）で同じ品が続きやすくなる'],
+  [/家族|共有|同期|別の端末|スマホとPC|パソコン/, '献立・お気に入りは端末ごとのブラウザに保存している。家族や端末の間で共有するには保存先を作る必要があり、合言葉・個人情報の扱いが増える'],
+  [/栄養|カロリー|塩分|糖質|ダイエット|健康/, '栄養・カロリーの値はデータに無い。推定で出すと誤差があり、健康に関わる表示の責任が生じる'],
+  [/通知|アプリ|オフライン|ホーム画面|インストール/, '公開版はWebページ（ホーム画面に追加できる形）。iPhone の通知はホーム画面に追加した場合だけ届く'],
+  [/有料|課金|広告|販売|商用|お金/, '料理家のレシピを使っているため、有料化・広告は権利の確認が先に要る'],
+  [/献立|品数|主菜|副菜|汁物|ご飯|メニュー/, '献立の組み方（品数・主菜/副菜の組み合わせ）を変えると、今日・明日・1週間の作り直しと買い物リストの全部に効く']
+];
+function fbRisks(text) {
+  const t = String(text || ''), out = [];
+  for (const [re, note] of FB_RISKS) if (re.test(t) && !out.includes(note)) out.push(note);
+  if (!out.length) out.push('仕様の決まりに当たる言葉は見つからなかった。反映する前に、どのタブ・どの設定に効くかを確かめる');
+  out.push('反映すると、公開版を使う全員の画面が同時に変わる。Claude 版と公開版の両方に入る（build.py が両方を作る）');
+  return out;
+}
 function vFeedback() {
   if (!FB_URL) return `<div class="card"><div class="empty">フィードバックは、公開版の「フィードバック」タブで受け付けています。<br><a class="how" href="${WEB_URL}#feedback" target="_blank" rel="noopener">公開版を開く</a></div></div>`;
   const item = o => `
@@ -1032,10 +1058,11 @@ function vFeedback() {
       <div class="meta"><span class="tag ${ST[o.status] || ''}">${esc(o.status)}</span><span class="help">${esc(fmt(o.at))}${o.name ? '　' + esc(o.name) : ''}</span>${o.decidedAt && o.status !== '受付' ? `<span class="help">（${esc(fmt(o.decidedAt))}に${esc(o.status)}）</span>` : ''}</div>
       <div class="fbt">${esc(o.text)}</div>
       ${o.note ? `<div class="tips"><strong>持ち主から</strong>　${esc(o.note)}</div>` : ''}
+      ${fb.admin ? `<div class="risk"><strong>全体の仕様へのリスク・留意点（自動）</strong><ul>${fbRisks(o.text).map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>` : ''}
       ${fb.admin ? `<div class="fba">
         <input class="field" id="note-${esc(o.id)}" placeholder="ひとこと返信（任意）" value="${esc(o.note)}">
         <div class="meta">
-          <button class="btn btn-primary btn-sm" data-fb="${esc(o.id)}" data-st="反映予定" ${o.status === '反映予定' ? 'disabled' : ''}>反映する</button>
+          <label class="chk"><input type="checkbox" data-fbchk="${esc(o.id)}" ${o.status === '反映予定' || o.status === '反映済み' ? 'checked' : ''} ${o.status === '反映済み' ? 'disabled' : ''}> 反映する</label>
           <button class="btn btn-secondary btn-sm" data-fb="${esc(o.id)}" data-st="反映済み" ${o.status === '反映済み' ? 'disabled' : ''}>反映済みにする</button>
           <button class="btn btn-ghost btn-sm" data-fb="${esc(o.id)}" data-st="却下" ${o.status === '却下' ? 'disabled' : ''}>却下</button>
           ${o.status !== '受付' ? `<button class="btn btn-ghost btn-sm" data-fb="${esc(o.id)}" data-st="受付">受付に戻す</button>` : ''}
@@ -1097,7 +1124,7 @@ const HOWTO = {
 function howto(v) {
   let l = HOWTO[v]; if (!l) return '';
   if (v === 'settings' && IS_WEB) l = [...l, 'ここで変えた設定は、公開版を使う全員の献立に反映されます'];
-  if (v === 'feedback' && fb.admin) l = [...l, '持ち主だけ：<b>反映する</b>で「反映予定」、直し終えたら<b>反映済みにする</b>、見送るなら<b>却下</b>。メモは送った人にも見えます'];
+  if (v === 'feedback' && fb.admin) l = [...l, '持ち主だけ：<b>反映する</b>にチェックで「反映予定」、外すと受付に戻ります。直し終えたら<b>反映済みにする</b>、見送るなら<b>却下</b>。各フィードバックの下に、反映したときの<b>全体の仕様へのリスク・留意点</b>が自動で出ます。メモは送った人にも見えます'];
   const closed = (lsGet('howtoClosed', []) || []).includes(v);
   return `<details class="howto" data-howto="${v}" ${closed ? '' : 'open'}><summary>使い方</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
 }
@@ -1183,6 +1210,14 @@ function render() {
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), Math.max(2200, m.length * 90)); }
 async function go(v) { if (v === 'settings' && !isOwner()) v = 'today'; view = v; if (v === 'feedback') loadFb(); if (location.hash !== '#' + v && !location.hash.startsWith('#recipe-')) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'tomorrow') await ensure(tomorrow()); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
 
+document.addEventListener('change', async e => {
+  const c = e.target.closest('input[data-fbchk]'); if (!c) return;
+  const id = c.dataset.fbchk, st = c.checked ? '反映予定' : '受付', note = $('#note-' + id)?.value ?? '';
+  c.disabled = true;
+  try { const r = await postFb({ action: 'decide', key: lsGet('adminKey', ''), id, status: st, note }); if (!r.ok) throw 0; toast(c.checked ? '「反映予定」にしました' : '反映しない（受付）に戻しました'); }
+  catch (err) { toast('変えられませんでした'); }
+  await loadFb(); render();
+});
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'whoEdit') { reg.open = !reg.open; reg.error = ''; renderWho(); if (reg.open) $('#whoName')?.focus(); return; }
