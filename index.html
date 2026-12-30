@@ -473,6 +473,8 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .chef.on{box-shadow:inset 0 0 0 2px var(--brand-deep);background:var(--surface-paper)}
 .chef strong{color:var(--text-ink);margin-right:6px}
 .chef input{margin-top:4px}
+.prio{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.prio .btn-icon{width:28px;height:28px;padding:0}
 .req{display:flex;gap:8px;align-items:flex-start}
 .req textarea{flex:1;width:100%;min-height:72px;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -521,9 +523,17 @@ const WEB_URL = 'https://yoshiimochihara.github.io/kondate/';
 const IS_WEB = true;
 const isOwner = () => !IS_WEB || !!(() => { try { return JSON.parse(localStorage.getItem('kondate:adminKey')); } catch (e) { return ''; } })();
 // ベースにする料理家は複数選べる（既定は長谷川あかり）。古い保存（1人だけの chef）も読める
-const chefs = () => { const a = (Array.isArray(store.settings.chefs) && store.settings.chefs.length ? store.settings.chefs : [store.settings.chef || '長谷川あかり']).filter(n => CHEFS.some(c => c.name === n)); return a.length ? a : [CHEFS[0].name]; };
+const chefs = () => { const a = (Array.isArray(store.settings.chefs) && store.settings.chefs.length ? store.settings.chefs : [store.settings.chef || '長谷川あかり']).filter(n => CHEFS.some(c => c.name === n)); return a.length ? a.slice(0, 3) : [CHEFS[0].name]; };
 const chef = () => chefs().join('・');
 const isChef = r => chefs().includes(r.src);
+// 優先順位（1・2・3）ごとの出やすさ。料理家ごとのレシピ数の差は打ち消し、優先1が一番多く、2、3の順に少なくなる
+const PRIO_W = [5, 3, 2], MAX_CHEFS = 3;
+function chefFactor(r) {
+  const a = chefs(), i = a.indexOf(r.src); if (i < 0) return 0;
+  const avg = PRIO_W.slice(0, a.length).reduce((x, y) => x + y, 0) / a.length;
+  const n = (CHEFS.find(c => c.name === r.src) || {}).count || 40;
+  return (PRIO_W[i] / avg) * (40 / n);
+}
 const isPro = r => r.src !== '定番';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -596,7 +606,7 @@ function ok(r, rc) {
 }
 function weight(r) {
   let w = 1;
-  if (isChef(r)) w *= store.settings.hasegawa ? 3 : 1.5;
+  if (isChef(r)) w *= (store.settings.hasegawa ? 3 : 1.5) * chefFactor(r);
   else if (isPro(r)) w *= 0.25;   // ほかの料理家のレシピは控えめに混ぜる
   if (store.likes[r.id] === 1) w *= 3;
   if (r.kid === '◎') w *= 1.6;
@@ -807,17 +817,21 @@ function vSettings() {
     u.boostIds.length ? chip('boostIds', '', '合う品 ' + u.boostIds.length + '品を多めに') : ''
   ].join('');
   const sel = chefs();
-  const chefList = CHEFS.map(c => `<label class="chef ${sel.includes(c.name) ? 'on' : ''}"><input type="checkbox" name="chef" value="${esc(c.name)}" ${sel.includes(c.name) ? 'checked' : ''}>
-      <span><strong>${esc(c.name)}</strong>${c.name === '長谷川あかり' ? '<span class="tag tag-priority">既定</span>' : ''}<span class="tag">${c.count}品</span>
-      <span class="help" style="display:block">${esc(c.feature)}</span>${c.kid ? `<span class="help" style="display:block">子ども：${esc(c.kid)}</span>` : ''}</span></label>`).join('');
+  const ordered = [...sel.map(n => CHEFS.find(c => c.name === n)), ...CHEFS.filter(c => !sel.includes(c.name))];
+  const chefList = ordered.map(c => { const i = sel.indexOf(c.name); return `<label class="chef ${i >= 0 ? 'on' : ''}"><input type="checkbox" name="chef" value="${esc(c.name)}" ${i >= 0 ? 'checked' : ''}>
+      <span style="flex:1">${i >= 0 ? `<span class="prio">
+        <span class="tag tag-priority">優先${i + 1}</span>
+        <button class="btn btn-ghost btn-sm btn-icon" data-prio="${esc(c.name)}" data-dir="-1" aria-label="${esc(c.name)}の優先順位を上げる" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="btn btn-ghost btn-sm btn-icon" data-prio="${esc(c.name)}" data-dir="1" aria-label="${esc(c.name)}の優先順位を下げる" ${i === sel.length - 1 ? 'disabled' : ''}>↓</button></span>` : ''}<strong>${esc(c.name)}</strong>${c.name === '長谷川あかり' ? '<span class="tag tag-priority">既定</span>' : ''}<span class="tag">${c.count}品</span>
+      <span class="help" style="display:block">${esc(c.feature)}</span>${c.kid ? `<span class="help" style="display:block">子ども：${esc(c.kid)}</span>` : ''}</span></label>`; }).join('');
   return `<div class="card"><div class="set">
     <div class="help">この画面は持ち主だけに表示されます。${FB_URL ? 'ここで変えた設定は、公開版を使う全員の献立に反映されます。' : ''}</div>
     <div><label for="scope">設定を変えたときに作り直す範囲</label>
       <div class="segment-toggle" role="radiogroup" id="scope">${SCOPES.map(([v, t]) => `<button class="segment-btn ${st.scope === v ? 'active' : ''}" data-scope="${v}" role="radio" aria-checked="${st.scope === v}">${t}</button>`).join('')}</div>
       <div class="help">${esc(scopeHelp())}</div></div>
-    <div><label>ベースにする料理家（いくつでも選べます）</label>
+    <div><label>ベースにする料理家（優先順位をつけて3人まで）</label>
       <div class="chefs">${chefList}</div>
-      <div class="help">選んだ料理家（${sel.length}人）のレシピを中心に、ほかの料理家と定番の家庭料理を少し混ぜます。</div></div>
+      <div class="help">選んだ順に優先1・2・3になります（↑↓で入れ替え）。優先1のレシピが一番多く、2、3の順に少なくなります。ほかの料理家と定番の家庭料理も少し混ぜます。</div></div>
     <div><label for="req">要件（自由に書いてください）</label>
       <div class="req"><textarea class="field" id="req" placeholder="例：えびは出さない、魚を多めに、平日は20分以内、きのこは子どもが苦手">${esc(st.req || '')}</textarea>
         <button class="btn btn-primary btn-sm" id="reqApply">反映する</button></div>
@@ -1032,6 +1046,13 @@ document.addEventListener('click', async e => {
   if (b.dataset.ban) { store.likes[b.dataset.ban] = -1; await saveDoc('likes', store.likes); toast('「' + byId[b.dataset.ban].name + '」はもう出しません'); const bd = b.dataset.date || day; const p = store.plans[bd]; const i = p?.items.indexOf(b.dataset.ban); if (i >= 0) return reroll(bd, i); return render(); }
   if (b.dataset.unban) { store.likes[b.dataset.unban] = 0; await saveDoc('likes', store.likes); return render(); }
   if (b.id === 'weekRemake') { for (const d of weekDates()) delete store.plans[d]; for (const d of weekDates()) { const p = build(d, pickGenre(d)); store.plans[d] = p; await saveDoc('plan-' + d, p); } return render(); }
+  if (b.dataset.prio) {
+    e.preventDefault();
+    const a = chefs().slice(), i = a.indexOf(b.dataset.prio), j = i + (+b.dataset.dir);
+    if (i < 0 || j < 0 || j >= a.length) return;
+    [a[i], a[j]] = [a[j], a[i]]; store.settings.chefs = a; store.settings.chef = a[0];
+    await applySettings('優先順位を ' + a.map((n, k) => (k + 1) + '.' + n).join('　') + ' にして、献立を作り直しました'); return render();
+  }
   if (b.dataset.scope) { store.settings.scope = b.dataset.scope; await saveDoc('settings', store.settings); return render(); }
   if (b.id === 'reqApply') { clearTimeout(reqTimer); return setReq($('#req').value, true); }
   if (b.dataset.unrule) {
@@ -1062,9 +1083,9 @@ document.addEventListener('change', async e => {
   if (t.id === 'kidOnly' || t.id === 'hasegawa') { store.settings[t.id] = t.checked; await applySettings('献立を作り直しました'); }
   if (t.name === 'chef') {
     const cur = chefs();
-    let next = t.checked ? [...cur, t.value] : cur.filter(n => n !== t.value);
-    next = CHEFS.map(c => c.name).filter(n => next.includes(n));   // 一覧の順にそろえる
+    const next = t.checked ? [...cur, t.value] : cur.filter(n => n !== t.value);   // 選んだ順＝優先順位
     if (!next.length) { t.checked = true; return toast('ベースの料理家は1人以上選んでください'); }
+    if (next.length > MAX_CHEFS) { t.checked = false; return toast('優先順位をつけられるのは3人までです。先にどなたかを外してください'); }
     store.settings.chefs = next; store.settings.chef = next[0];
     await applySettings('ベースを' + next.join('・') + 'さんにして、献立を作り直しました'); return render();
   }
