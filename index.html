@@ -527,7 +527,7 @@ const chefs = () => { const a = (Array.isArray(store.settings.chefs) && store.se
 const chef = () => chefs().join('・');
 const isChef = r => chefs().includes(r.src);
 // 優先順位（1・2・3）ごとの出やすさ。料理家ごとのレシピ数の差は打ち消し、優先1が一番多く、2、3の順に少なくなる
-const PRIO_W = [5, 3, 2], MAX_CHEFS = 3;
+const PRIO_W = [8, 3, 1.2], MAX_CHEFS = 3;
 function chefFactor(r) {
   const a = chefs(), i = a.indexOf(r.src); if (i < 0) return 0;
   const avg = PRIO_W.slice(0, a.length).reduce((x, y) => x + y, 0) / a.length;
