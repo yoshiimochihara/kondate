@@ -480,6 +480,7 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px;font-size:14px;color:var(--text-ink);font-weight:600}
 .who .field{width:180px;height:32px}
 .who .btn{font-weight:500}
+#regPanel .field{width:100%}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:600px){.grid2{grid-template-columns:1fr}}
 .steps{margin:4px 0;padding-left:20px}
@@ -1120,7 +1121,7 @@ function renderReg() {
   el.classList.toggle('hide', !reg.open); if (!reg.open) return;
   const n = lsGet('userName', ''), mail = lsGet('userEmail', ''), linked = lsGet('lineName', null);
   let line;
-  if (!FB_URL) line = `<div class="help">LINE とのつながりは公開版で設定できます。いまは買い物リストの「LINEで送る」で、LINE の画面から送れます。</div>`;
+  if (!FB_URL) line = `<div class="help">${IS_WEB ? 'LINE とのつながりは準備中です。' : 'LINE とのつながりは公開版で設定できます。'}いまは買い物リストの「LINEで送る」で、LINE の画面から送れます。</div>`;
   else if (!lsGet('registered', false)) line = `<div class="help">先に上の「登録する」を押すと、LINE とつなげられます。</div>`;
   else if (linked !== null) line = `<div><span class="tag tag-ok">LINE「${esc(linked || '（表示名なし）')}」とつながっています</span></div>
       <div class="help">買い物リストの「LINEで送る」を押すと、この LINE に届きます。心当たりの無い名前なら、すぐに外してください。</div>
