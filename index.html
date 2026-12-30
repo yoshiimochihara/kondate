@@ -520,8 +520,10 @@ const WEB_URL = 'https://yoshiimochihara.github.io/kondate/';
 // 設定（管理画面）は持ち主だけ。公開版は合言葉（#owner=…）を覚えた端末だけ、Claude 版は持ち主の Artifact なので表示する
 const IS_WEB = true;
 const isOwner = () => !IS_WEB || !!(() => { try { return JSON.parse(localStorage.getItem('kondate:adminKey')); } catch (e) { return ''; } })();
-const chef = () => (CHEFS.find(c => c.name === store.settings.chef) || CHEFS[0]).name;
-const isChef = r => r.src === chef();
+// ベースにする料理家は複数選べる（既定は長谷川あかり）。古い保存（1人だけの chef）も読める
+const chefs = () => { const a = (Array.isArray(store.settings.chefs) && store.settings.chefs.length ? store.settings.chefs : [store.settings.chef || '長谷川あかり']).filter(n => CHEFS.some(c => c.name === n)); return a.length ? a : [CHEFS[0].name]; };
+const chef = () => chefs().join('・');
+const isChef = r => chefs().includes(r.src);
 const isPro = r => r.src !== '定番';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -534,7 +536,7 @@ const side = g => g === '和' ? '和' : '洋';   // 中華・その他は洋食�
 
 // ---- 保存（Claude のデータベース。使えないときはこのブラウザだけに保存） ----
 const RULES0 = { exclude: [], prefer: [], maxMinutes: null, banIds: [], boostIds: [], preferChefs: [], excludeChefs: [], unknownChefs: [], summary: '' };
-const store = { plans: {}, settings: { wa: 60, kidOnly: true, hasegawa: true, chef: '長谷川あかり', scope: 'week', dishes: 3, maxMinutes: 0, req: '', rules: { ...RULES0 } }, likes: {} };
+const store = { plans: {}, settings: { wa: 60, kidOnly: true, hasegawa: true, chef: '長谷川あかり', chefs: ['長谷川あかり'], scope: 'week', dishes: 3, maxMinutes: 0, req: '', rules: { ...RULES0 } }, likes: {} };
 let db = null, uid = null;
 const coll = () => db.collection('data/users/' + uid);
 async function saveDoc(key, val) {
@@ -804,7 +806,8 @@ function vSettings() {
     u.banIds.length ? chip('banIds', '', '合わない品 ' + u.banIds.length + '品を外す') : '',
     u.boostIds.length ? chip('boostIds', '', '合う品 ' + u.boostIds.length + '品を多めに') : ''
   ].join('');
-  const chefList = CHEFS.map(c => `<label class="chef ${c.name === chef() ? 'on' : ''}"><input type="radio" name="chef" value="${esc(c.name)}" ${c.name === chef() ? 'checked' : ''}>
+  const sel = chefs();
+  const chefList = CHEFS.map(c => `<label class="chef ${sel.includes(c.name) ? 'on' : ''}"><input type="checkbox" name="chef" value="${esc(c.name)}" ${sel.includes(c.name) ? 'checked' : ''}>
       <span><strong>${esc(c.name)}</strong>${c.name === '長谷川あかり' ? '<span class="tag tag-priority">既定</span>' : ''}<span class="tag">${c.count}品</span>
       <span class="help" style="display:block">${esc(c.feature)}</span>${c.kid ? `<span class="help" style="display:block">子ども：${esc(c.kid)}</span>` : ''}</span></label>`).join('');
   return `<div class="card"><div class="set">
@@ -812,9 +815,9 @@ function vSettings() {
     <div><label for="scope">設定を変えたときに作り直す範囲</label>
       <div class="segment-toggle" role="radiogroup" id="scope">${SCOPES.map(([v, t]) => `<button class="segment-btn ${st.scope === v ? 'active' : ''}" data-scope="${v}" role="radio" aria-checked="${st.scope === v}">${t}</button>`).join('')}</div>
       <div class="help">${esc(scopeHelp())}</div></div>
-    <div><label>ベースにする料理家</label>
+    <div><label>ベースにする料理家（いくつでも選べます）</label>
       <div class="chefs">${chefList}</div>
-      <div class="help">選んだ料理家のレシピを中心に、ほかの料理家と定番の家庭料理を少し混ぜます。</div></div>
+      <div class="help">選んだ料理家（${sel.length}人）のレシピを中心に、ほかの料理家と定番の家庭料理を少し混ぜます。</div></div>
     <div><label for="req">要件（自由に書いてください）</label>
       <div class="req"><textarea class="field" id="req" placeholder="例：えびは出さない、魚を多めに、平日は20分以内、きのこは子どもが苦手">${esc(st.req || '')}</textarea>
         <button class="btn btn-primary btn-sm" id="reqApply">反映する</button></div>
@@ -1057,7 +1060,14 @@ document.addEventListener('change', async e => {
   if (t.id === 'fs') { fs = t.value; render(); }
   if (t.id === 'wa') { store.settings.wa = +t.value; await applySettings('和食の割合を' + t.value + '%にして、献立を作り直しました'); }
   if (t.id === 'kidOnly' || t.id === 'hasegawa') { store.settings[t.id] = t.checked; await applySettings('献立を作り直しました'); }
-  if (t.name === 'chef') { store.settings.chef = t.value; await applySettings('ベースを' + t.value + 'さんにして、献立を作り直しました'); return render(); }
+  if (t.name === 'chef') {
+    const cur = chefs();
+    let next = t.checked ? [...cur, t.value] : cur.filter(n => n !== t.value);
+    next = CHEFS.map(c => c.name).filter(n => next.includes(n));   // 一覧の順にそろえる
+    if (!next.length) { t.checked = true; return toast('ベースの料理家は1人以上選んでください'); }
+    store.settings.chefs = next; store.settings.chef = next[0];
+    await applySettings('ベースを' + next.join('・') + 'さんにして、献立を作り直しました'); return render();
+  }
   if (t.id === 'dishes' || t.id === 'maxMinutes') { store.settings[t.id] = +t.value; await applySettings('献立を作り直しました'); }
 });
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h.startsWith('recipe-')) return render(); if (['today','tomorrow','week','recipes','settings','feedback'].includes(h) && h !== view) go(h); else render(); });
