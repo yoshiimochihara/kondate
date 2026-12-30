@@ -480,6 +480,11 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 2px;font-size:14px;color:var(--text-ink);font-weight:600}
 .who .field{width:180px;height:32px}
 .who .btn{font-weight:500}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.steps{margin:4px 0;padding-left:20px}
+.steps li{margin:8px 0;line-height:1.8}
+.code{font-size:20px;letter-spacing:2px;color:var(--text-ink);background:var(--surface-sunken);padding:2px 8px;border-radius:4px}
 .howto{background:var(--surface-sunken);border-radius:8px;padding:8px 16px;margin:0 0 16px;font-size:14px;color:var(--text-body)}
 .howto summary{cursor:pointer;font-weight:600;color:var(--text-ink);padding:4px 0}
 .howto ul{margin:4px 0 8px;padding-left:20px}
@@ -502,6 +507,7 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
     <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="var(--brand-primary)"/><path d="M10 24h24a12 12 0 0 1-24 0z" fill="var(--text-ink)"/><path d="M15 21c0-4 3-7 7-7s7 3 7 7" fill="none" stroke="var(--text-ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M30 9l-6 10M34 11l-8 9" stroke="var(--text-ink)" stroke-width="2" stroke-linecap="round"/></svg>
     <div><h1>毎日の献立</h1><div class="who" id="who"></div><div class="lead">和食と洋食の割合、子どもの食べやすさ、選んだ料理家のレシピをもとに提案します</div></div>
   </div>
+  <div id="regPanel" class="hide" style="margin-bottom:16px"></div>
   <div class="tabs" role="tablist">
     <button class="tab" data-view="today" role="tab">今日</button>
     <button class="tab" data-view="tomorrow" role="tab">明日</button>
@@ -764,7 +770,7 @@ function vShop(date) {
   return `
   <div class="card" style="margin-top:16px">
     <div class="card-head"><div class="card-title">${date === ymd(new Date()) ? '今日' : date === addDays(ymd(new Date()), 1) ? '明日' : label(date)}の買い物リスト</div><button class="btn btn-ghost btn-sm" data-copyshop="${date}">コピー</button></div>
-    <div class="help" style="margin:0 0 8px">買うものにチェックを入れて<b>LINEで送る</b>を押すと、チェックしたものだけが LINE のメッセージになります。送り先（自分・家族のグループなど）は LINE の画面で選びます。</div>
+    <div class="help" style="margin:0 0 8px">買うものにチェックを入れて<b>LINEで送る</b>を押すと、チェックしたものだけが LINE のメッセージになります。${lsGet('lineName', null) !== null ? '登録した LINE に届きます。' : '送り先（自分・家族のグループなど）は LINE の画面で選びます。上の「ユーザー登録」で LINE をつなぐと、自分の LINE に直接届きます。'}</div>
     <ul class="shopd" id="shop-${date}">${sh.buy.map(([n, a]) => shopRow(date, n, a.filter(Boolean).join('、'), true)).join('')}</ul>
     ${sh.pantry.length ? `<div class="help" style="margin:12px 0 4px"><strong>家にあるか確かめるもの</strong>（無ければチェック）</div><ul class="shopd">${sh.pantry.map(n => shopRow(date, n, '', false)).join('')}</ul>` : ''}
     <div class="shopacts"><button class="btn btn-primary btn-sm" data-lineshop="${date}">選んだ${shopPicked(date).length}品をLINEで送る</button>
@@ -887,7 +893,17 @@ function vSettings() {
     <div><label><input type="checkbox" id="hasegawa" ${st.hasegawa ? 'checked' : ''}> ベースの料理家（${esc(chefNames(true))}）のレシピを1日1品以上入れる</label>
       <div class="help">上の「ベースにする料理家」で選んだ人が入ります。その日の献立に1品も無いときは、優先順位の高い料理家のレシピから入れます。</div></div>
     <div class="help">変えるとすぐ、上で選んだ範囲の献立を作り直します（過去の日と範囲の外はそのまま）。いま出せる品：<strong class="num" id="poolN">${R.filter(r => ok(r, { ids: new Set() })).length}</strong>品</div>
-  </div></div>`;
+  </div></div>${FB_URL ? `
+  <div class="card" style="margin-top:16px"><div class="set">
+    <div class="card-title">LINE 公式アカウントの設定（持ち主だけ）</div>
+    <div class="help">いまの状態：${lineCfg.line ? '<span class="tag tag-ok">設定済み</span>' : '<span class="tag tag-warn">未設定</span>'}。LINE Developers で作った Messaging API のチャネルの「チャネルアクセストークン（長期）」と、公式アカウントの友だち追加URL（https://lin.ee/… ）を入れて保存します。トークンは保存先にだけ置き、この画面にも二度と表示しません。</div>
+    <div class="grid2">
+      <div><label for="lineTok">チャネルアクセストークン</label><input class="field" id="lineTok" type="password" autocomplete="off" placeholder="${lineCfg.line ? '設定済み（変えるときだけ入れる）' : '貼り付け'}"></div>
+      <div><label for="lineAdd">友だち追加URL</label><input class="field" id="lineAdd" value="${esc(lineCfg.addUrl || '')}" placeholder="https://lin.ee/..."></div>
+    </div>
+    <div class="help">LINE Developers の Webhook URL には、次を入れて「Webhookの利用」をオンにします：<br><span class="num" style="word-break:break-all">${esc(FB_URL)}</span></div>
+    <div><button class="btn btn-secondary btn-sm" id="lineCfgSave">保存して確かめる</button></div>
+  </div></div>` : ''}`;
 }
 // ---- 要件の読み取り ----
 // 「きのこは子どもが苦手」→「きのこ」：最初の「は・が・を」の前を食材とみなす
@@ -1085,23 +1101,76 @@ function howto(v) {
   return `<details class="howto" data-howto="${v}" ${closed ? '' : 'open'}><summary>使い方</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
 }
 document.addEventListener('toggle', e => { const d = e.target; if (!d.dataset?.howto) return; const a = new Set(lsGet('howtoClosed', [])); d.open ? a.delete(d.dataset.howto) : a.add(d.dataset.howto); lsSet('howtoClosed', [...a]); }, true);
-// ユーザー名（タイトルの下に表示。各自がこの端末で登録する）
-let whoEditing = false;
+// ---- 利用者の登録（ユーザー名・メールアドレス・LINE）----
+// 端末ごとに uid と「端末の鍵」（推測できない乱数）を作り、保存先には鍵のハッシュだけが残る。LINE のパスワードや ID は聞かない
+const rand = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+function dev() { let u = lsGet('uid', ''), t = lsGet('devToken', ''); if (!u) { u = 'u' + rand(8); lsSet('uid', u); } if (!t) { t = rand(32); lsSet('devToken', t); } return { uid: u, token: t }; }
+const lineCfg = { line: false, addUrl: '' };
+const reg = { open: false, code: '', addUrl: '', polling: 0, busy: false, error: '' };
+async function api(body) { return postFb({ ...dev(), ...body }); }
 function renderWho() {
-  const n = lsGet('userName', '');
-  $('#who').innerHTML = whoEditing
-    ? `<label for="whoName" class="help" style="margin:0">ユーザー名</label><input class="field" id="whoName" maxlength="20" value="${esc(n)}" placeholder="例：持原"><button class="btn btn-primary btn-sm" id="whoSave">登録</button><button class="btn btn-ghost btn-sm" id="whoCancel">やめる</button>`
-    : n ? `<span>${esc(n)}さん</span><button class="btn btn-ghost btn-sm" id="whoEdit">名前を変える</button>`
-        : `<button class="btn btn-secondary btn-sm" id="whoEdit">ユーザー名を登録する</button>`;
-  if (whoEditing) { const i = $('#whoName'); i.focus(); i.select(); }
+  const n = lsGet('userName', ''), linked = lsGet('lineName', null);
+  $('#who').innerHTML = n
+    ? `<span>${esc(n)}さん</span>${linked !== null ? `<span class="tag tag-ok">LINE とつながっています</span>` : ''}<button class="btn btn-ghost btn-sm" id="whoEdit">${reg.open ? '閉じる' : '登録内容を変える'}</button>`
+    : `<button class="btn btn-secondary btn-sm" id="whoEdit">${reg.open ? '閉じる' : 'ユーザー登録（名前・メール・LINE）'}</button>`;
+  renderReg();
 }
-function saveWho() {
-  const v = ($('#whoName')?.value || '').trim().replace(/さん$/, '').slice(0, 20);
-  lsSet('userName', v); whoEditing = false; renderWho();
-  toast(v ? v + 'さんとして登録しました' : 'ユーザー名を消しました');
+function renderReg() {
+  const el = $('#regPanel'); if (!el) return;
+  el.classList.toggle('hide', !reg.open); if (!reg.open) return;
+  const n = lsGet('userName', ''), mail = lsGet('userEmail', ''), linked = lsGet('lineName', null);
+  let line;
+  if (!FB_URL) line = `<div class="help">LINE とのつながりは公開版で設定できます。いまは買い物リストの「LINEで送る」で、LINE の画面から送れます。</div>`;
+  else if (!lsGet('registered', false)) line = `<div class="help">先に上の「登録する」を押すと、LINE とつなげられます。</div>`;
+  else if (linked !== null) line = `<div><span class="tag tag-ok">LINE「${esc(linked || '（表示名なし）')}」とつながっています</span></div>
+      <div class="help">買い物リストの「LINEで送る」を押すと、この LINE に届きます。心当たりの無い名前なら、すぐに外してください。</div>
+      <div><button class="btn btn-ghost btn-sm" id="lineUnlink">LINE とのつながりを外す</button></div>`;
+  else if (!lineCfg.line) line = `<div class="help">LINE の公式アカウントを準備中です。準備ができるまでは、買い物リストの「LINEで送る」で LINE の画面から送れます。</div>`;
+  else if (!reg.code) line = `<div><button class="btn btn-primary btn-sm" id="lineStart">LINE とつなぐ</button></div>`;
+  else line = `<ol class="steps">
+        <li>「毎日の献立」の LINE 公式アカウントを友だち追加します　${reg.addUrl ? `<a class="btn btn-secondary btn-sm" href="${esc(reg.addUrl)}" target="_blank" rel="noopener">友だち追加</a>` : ''}</li>
+        <li>トークに、この合言葉を送ります　<strong class="code num">${esc(reg.code)}</strong> <button class="btn btn-ghost btn-sm" id="codeCopy">コピー</button></li>
+        <li>つながると、この画面とトークに知らせが出ます（合言葉は10分で使えなくなります）</li></ol>
+      <div class="help">${reg.polling ? 'つながるのを待っています…' : ''}</div>`;
+  el.innerHTML = `<div class="card"><div class="set">
+    <div class="grid2">
+      <div><label for="whoName">ユーザー名</label><input class="field" id="whoName" maxlength="20" value="${esc(n)}" placeholder="例：持原"></div>
+      <div><label for="whoEmail">メールアドレス</label><input class="field" id="whoEmail" type="email" maxlength="100" value="${esc(mail)}" placeholder="例：name@example.com" autocomplete="email"></div>
+    </div>
+    <div><button class="btn btn-primary btn-sm" id="whoSave" ${reg.busy ? 'disabled' : ''}>登録する</button>${reg.error ? ` <span class="help" style="color:var(--danger)">${esc(reg.error)}</span>` : ''}</div>
+    <div><label>LINE</label>${line}</div>
+    <div class="help">守り方：LINE のパスワードや LINE ID は聞きません。公式アカウントを友だち追加して、画面に出る使い捨ての合言葉（8文字・10分で失効・1回きり）を送ったときだけ結び付けます。結び付けた LINE には、この端末から本人の分だけが送れます。メールアドレスと LINE の情報は持ち主の保存先だけに置き、ほかの利用者には見えません。</div>
+  </div></div>`;
+}
+async function saveWho() {
+  const name = ($('#whoName')?.value || '').trim().replace(/さん$/, '').slice(0, 20), email = ($('#whoEmail')?.value || '').trim();
+  if (!name) { reg.error = '名前を書いてください'; return renderReg(); }
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { reg.error = 'メールアドレスの形が正しくありません'; return renderReg(); }
+  lsSet('userName', name); lsSet('userEmail', email); reg.error = '';
+  if (FB_URL) {
+    reg.busy = true; renderReg();
+    try { const r = await api({ action: 'register', name, email }); if (!r.ok) throw new Error(r.error || ''); lsSet('registered', true); lsSet('lineName', r.line ? r.lineName : null); toast(name + 'さんとして登録しました'); }
+    catch (e) { reg.error = '保存先に登録できませんでした' + (e.message ? '（' + e.message + '）' : '') + '。名前はこの端末に覚えました'; }
+    reg.busy = false;
+  } else toast(name + 'さんとして登録しました');
+  renderWho();
+}
+async function pollLine() {
+  const until = Date.now() + 10 * 60 * 1000; reg.polling = 1; renderReg();
+  while (reg.code && Date.now() < until) {
+    await new Promise(r => setTimeout(r, 4000));
+    try { const r = await api({ action: 'me' }); if (r.ok && r.line) { lsSet('lineName', r.lineName); reg.code = ''; reg.polling = 0; toast('LINE「' + r.lineName + '」とつながりました'); return renderWho(); } } catch (e) {}
+  }
+  reg.polling = 0; if (reg.code) { reg.code = ''; reg.error = '合言葉の期限が切れました。もう一度「LINE とつなぐ」を押してください'; } renderReg();
+}
+async function refreshMe() {
+  if (!FB_URL) return;
+  try { const c = await (await fetch(FB_URL + '?action=config')).json(); if (c.ok) Object.assign(lineCfg, c); } catch (e) {}
+  if (!lsGet('registered', false)) return;
+  try { const r = await api({ action: 'me' }); if (r.ok) { lsSet('lineName', r.line ? r.lineName : null); renderWho(); } } catch (e) {}
 }
 function render() {
-  if (!whoEditing) renderWho();
+  renderWho();
   document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.view === view); t.classList.toggle('active', t.dataset.view === view); });
   const dm = location.hash.match(/^#recipe-(.+)$/);
   for (const v of ['today', 'tomorrow', 'week', 'recipes', 'settings', 'feedback']) $('#v-' + v).classList.toggle('hide', !!dm || v !== view);
@@ -1115,9 +1184,28 @@ async function go(v) { if (v === 'settings' && !isOwner()) v = 'today'; view = v
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.id === 'whoEdit') { whoEditing = true; return renderWho(); }
-  if (b.id === 'whoCancel') { whoEditing = false; return renderWho(); }
+  if (b.id === 'whoEdit') { reg.open = !reg.open; reg.error = ''; renderWho(); if (reg.open) $('#whoName')?.focus(); return; }
   if (b.id === 'whoSave') return saveWho();
+  if (b.id === 'lineStart') {
+    b.disabled = true;
+    try { const r = await api({ action: 'lineCode' }); if (!r.ok) throw new Error(r.error || ''); reg.code = r.code; reg.addUrl = r.addUrl || lineCfg.addUrl; reg.error = ''; renderReg(); pollLine(); }
+    catch (e) { reg.error = '合言葉を出せませんでした' + (e.message ? '（' + e.message + '）' : ''); renderReg(); }
+    return;
+  }
+  if (b.id === 'lineCfgSave') {
+    b.disabled = true;
+    try {
+      const r = await postFb({ action: 'lineConfig', key: lsGet('adminKey', ''), token: $('#lineTok').value, addUrl: $('#lineAdd').value });
+      if (!r.ok) throw new Error(r.error || ''); toast('LINE 公式アカウント「' + r.bot + '」とつながりました');
+      await refreshMe(); render();
+    } catch (e) { toast('保存できませんでした' + (e.message ? '（' + e.message + '）' : '')); b.disabled = false; }
+    return;
+  }
+  if (b.id === 'codeCopy') { try { await navigator.clipboard.writeText(reg.code); toast('合言葉をコピーしました'); } catch (e) {} return; }
+  if (b.id === 'lineUnlink') {
+    try { const r = await api({ action: 'lineUnlink' }); if (!r.ok) throw 0; lsSet('lineName', null); toast('LINE とのつながりを外しました'); renderWho(); } catch (e) { toast('外せませんでした。もう一度押してください'); }
+    return;
+  }
   if (b.id === 'fbReload') { await loadFb(); return render(); }
   if (b.id === 'fbSend') {
     const text = $('#fbText').value.trim(), name = $('#fbName').value.trim();
@@ -1144,6 +1232,11 @@ document.addEventListener('click', async e => {
     if (!items.length) return toast('送るものにチェックを入れてください');
     const who = lsGet('userName', '');
     const text = '【' + label(d) + 'の買い物】' + '\n' + items.map(([n, a]) => '・' + n + (a ? ' ' + a : '')).join('\n') + '\n（毎日の献立' + (who ? '・' + who + 'さんより' : '') + '）';
+    if (FB_URL && lsGet('lineName', null) !== null) {
+      b.disabled = true;
+      try { const r = await api({ action: 'lineSend', text }); if (!r.ok) throw new Error(r.error || ''); toast('LINE に送りました'); b.disabled = false; return; }
+      catch (err) { toast((err.message || 'LINE に送れませんでした') + '。LINE の画面から送ります'); b.disabled = false; }
+    }
     window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank', 'noopener');
     return;
   }
@@ -1173,7 +1266,7 @@ document.addEventListener('click', async e => {
   }
   if (b.id === 'copyShop') { const t = [...document.querySelectorAll('.shop li')].map(li => '・' + li.textContent).join('\n'); try { await navigator.clipboard.writeText(t); toast('コピーしました'); } catch (err) { toast('コピーできませんでした'); } }
 });
-document.addEventListener('keydown', e => { if (e.target.id === 'whoName' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveWho(); } if (e.target.id === 'whoName' && e.key === 'Escape') { whoEditing = false; renderWho(); } });
+document.addEventListener('keydown', e => { if ((e.target.id === 'whoName' || e.target.id === 'whoEmail') && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveWho(); } });
 document.addEventListener('input', async e => {
   const t = e.target;
   if (t.id === 'q') { q = t.value.trim(); const pos = t.selectionStart; render(); const n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }
@@ -1231,6 +1324,7 @@ async function start() {
       $('#saveNote').textContent = '献立・お気に入り・設定は、持ち主のアカウントに保存しています（ほかの端末でも同じものが見られます）。';
     } else $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。';
   } catch (e) { $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。'; }
+  refreshMe();
   // 公開版：持ち主が決めた設定を読み込む。変わっていたら今日から先の献立を作り直す
   if (FB_URL) {
     try {
