@@ -451,7 +451,11 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .shopd{list-style:none;margin:0;padding:0}
 .shopd li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line-soft)}
 .shopd li:first-child{border-top:0}
-.shopd li span:first-child{color:var(--text-ink);font-weight:500;flex:none}
+.shopd li label{display:flex;align-items:center;gap:8px;margin:0;font-weight:500;color:var(--text-ink);cursor:pointer;flex:none}
+.shopd li label input{width:18px;height:18px;margin:0}
+.shopd li.off label span{color:var(--text-muted);text-decoration:line-through}
+.shopacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.shopd li > span:first-child{color:var(--text-ink);font-weight:500;flex:none}
 .shopd li .help{text-align:right}
 .fb{padding:12px 0;border-top:1px solid var(--line-soft)}
 .fb:first-of-type{border-top:0}
@@ -739,14 +743,29 @@ function shopping(dates) {
   }
   return { buy: [...buy.entries()], pantry: [...pantry], rough: [...new Set(roughOnly)] };
 }
+// 買い物リストのチェック（端末ごと・日ごとに覚える）。買うものは最初からチェック、家にあるか確かめるものは外しておく
+const shopState = date => lsGet('shop-' + date, {});
+const shopOn = (date, n, def) => { const st = shopState(date); return n in st ? st[n] : def; };
+function shopRow(date, n, amt, def) {
+  const on = shopOn(date, n, def);
+  return `<li class="${on ? '' : 'off'}"><label><input type="checkbox" data-shopck="${esc(date)}" data-def="${def ? 1 : 0}" value="${esc(n)}" ${on ? 'checked' : ''}><span>${esc(n)}</span></label>${amt ? `<span class="help">${esc(amt)}</span>` : ''}</li>`;
+}
+function shopPicked(date) {
+  const sh = shopping([date]);
+  return [...sh.buy.filter(([n]) => shopOn(date, n, true)).map(([n, a]) => [n, a.filter(Boolean).map(x => x.replace(/（.*?）/g, '').trim()).filter(Boolean).join('＋')]),
+          ...sh.pantry.filter(n => shopOn(date, n, false)).map(n => [n, ''])];
+}
 function vShop(date) {
   const sh = shopping([date]);
   if (!sh.buy.length) return '';
   return `
   <div class="card" style="margin-top:16px">
     <div class="card-head"><div class="card-title">${date === ymd(new Date()) ? '今日' : date === addDays(ymd(new Date()), 1) ? '明日' : label(date)}の買い物リスト</div><button class="btn btn-ghost btn-sm" data-copyshop="${date}">コピー</button></div>
-    <ul class="shopd" id="shop-${date}">${sh.buy.map(([n, a]) => `<li><span>${esc(n)}</span><span class="help">${esc(a.filter(Boolean).join('、'))}</span></li>`).join('')}</ul>
-    ${sh.pantry.length ? `<div class="help" style="margin-top:8px"><strong>家にあるか確かめるもの：</strong>${esc(sh.pantry.join('、'))}</div>` : ''}
+    <div class="help" style="margin:0 0 8px">買うものにチェックを入れて<b>LINEで送る</b>を押すと、チェックしたものだけが LINE のメッセージになります。送り先（自分・家族のグループなど）は LINE の画面で選びます。</div>
+    <ul class="shopd" id="shop-${date}">${sh.buy.map(([n, a]) => shopRow(date, n, a.filter(Boolean).join('、'), true)).join('')}</ul>
+    ${sh.pantry.length ? `<div class="help" style="margin:12px 0 4px"><strong>家にあるか確かめるもの</strong>（無ければチェック）</div><ul class="shopd">${sh.pantry.map(n => shopRow(date, n, '', false)).join('')}</ul>` : ''}
+    <div class="shopacts"><button class="btn btn-primary btn-sm" data-lineshop="${date}">選んだ${shopPicked(date).length}品をLINEで送る</button>
+      <button class="btn btn-ghost btn-sm" data-shopall="${date}" data-on="1">全部選ぶ</button><button class="btn btn-ghost btn-sm" data-shopall="${date}" data-on="0">全部外す</button></div>
     ${sh.rough.length ? `<div class="help" style="margin-top:4px">${esc(sh.rough.join('・'))}は主な食材だけです。分量は作り方のページで確かめてください。</div>` : ''}
   </div>`;
 }
@@ -1117,7 +1136,20 @@ document.addEventListener('click', async e => {
   if (b.dataset.day) { day = addDays(day, +b.dataset.day); await ensure(day); return render(); }
   if (b.dataset.reroll !== undefined) return reroll(b.dataset.date || day, +b.dataset.reroll);
   if (b.dataset.remake !== undefined) return remake(b.dataset.date || day, b.dataset.remake);
-  if (b.dataset.copyshop) { const el = $('#shop-' + b.dataset.copyshop); const t = [...el.querySelectorAll('li')].map(li => '・' + li.firstElementChild.textContent + (li.lastElementChild.textContent ? '　' + li.lastElementChild.textContent : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('コピーしました'); } catch (err) { toast('コピーできませんでした'); } return; }
+  if (b.dataset.lineshop) {
+    const d = b.dataset.lineshop, items = shopPicked(d);
+    if (!items.length) return toast('送るものにチェックを入れてください');
+    const who = lsGet('userName', '');
+    const text = '【' + label(d) + 'の買い物】' + '\n' + items.map(([n, a]) => '・' + n + (a ? ' ' + a : '')).join('\n') + '\n（毎日の献立' + (who ? '・' + who + 'さんより' : '') + '）';
+    window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    return;
+  }
+  if (b.dataset.shopall) {
+    const d = b.dataset.shopall, on = b.dataset.on === '1', sh = shopping([d]), st = {};
+    for (const [n] of sh.buy) st[n] = on; for (const n of sh.pantry) st[n] = on;
+    lsSet('shop-' + d, st); return render();
+  }
+  if (b.dataset.copyshop) { const t = shopPicked(b.dataset.copyshop).map(([n, a]) => '・' + n + (a ? '　' + a : '')).join('\n'); try { await navigator.clipboard.writeText(t); toast('チェックしたものをコピーしました'); } catch (err) { toast('コピーできませんでした'); } return; }
   if (b.dataset.like) { store.likes[b.dataset.like] = store.likes[b.dataset.like] === 1 ? 0 : 1; await saveDoc('likes', store.likes); return render(); }
   if (b.dataset.ban) { store.likes[b.dataset.ban] = -1; await saveDoc('likes', store.likes); toast('「' + byId[b.dataset.ban].name + '」はもう出しません'); const bd = b.dataset.date || day; const p = store.plans[bd]; const i = p?.items.indexOf(b.dataset.ban); if (i >= 0) return reroll(bd, i); return render(); }
   if (b.dataset.unban) { store.likes[b.dataset.unban] = 0; await saveDoc('likes', store.likes); return render(); }
@@ -1153,6 +1185,12 @@ document.addEventListener('input', async e => {
   }, 700); }
 });
 document.addEventListener('change', async e => {
+  if (e.target.dataset?.shopck) {
+    const d = e.target.dataset.shopck, st = shopState(d); st[e.target.value] = e.target.checked; lsSet('shop-' + d, st);
+    e.target.closest('li').classList.toggle('off', !e.target.checked);
+    const btn = document.querySelector('[data-lineshop="' + d + '"]'); if (btn) btn.textContent = '選んだ' + shopPicked(d).length + '品をLINEで送る';
+    return;
+  }
   const t = e.target;
   if (t.id === 'fc') { fc = t.value; render(); }
   if (t.id === 'fs') { fs = t.value; render(); }
