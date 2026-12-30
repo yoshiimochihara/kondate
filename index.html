@@ -493,7 +493,7 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
     <button class="tab" data-view="tomorrow" role="tab">明日</button>
     <button class="tab" data-view="week" role="tab">1週間</button>
     <button class="tab" data-view="recipes" role="tab">レシピ</button>
-    <button class="tab" data-view="settings" role="tab">設定</button>
+    <button class="tab hide" data-view="settings" role="tab" id="tabSettings">設定</button>
     <button class="tab" data-view="feedback" role="tab">フィードバック</button>
   </div>
   <section id="v-today"></section>
@@ -517,6 +517,8 @@ const CHEFS = JSON.parse(document.getElementById('chefs').textContent);
 const DET = JSON.parse(document.getElementById('details').textContent || '{}');
 const FB_URL = ''.startsWith('https://') ? '' : '';
 const WEB_URL = 'https://yoshiimochihara.github.io/kondate/';
+// 設定（管理画面）は持ち主だけ。公開版は合言葉（#owner=…）を覚えた端末だけ、Claude 版は持ち主の Artifact なので表示する
+const isOwner = () => !FB_URL || !!(() => { try { return JSON.parse(localStorage.getItem('kondate:adminKey')); } catch (e) { return ''; } })();
 const chef = () => (CHEFS.find(c => c.name === store.settings.chef) || CHEFS[0]).name;
 const isChef = r => r.src === chef();
 const isPro = r => r.src !== '定番';
@@ -535,6 +537,8 @@ const store = { plans: {}, settings: { wa: 60, kidOnly: true, hasegawa: true, ch
 let db = null, uid = null;
 const coll = () => db.collection('data/users/' + uid);
 async function saveDoc(key, val) {
+  // 持ち主が変えた設定は、公開版を使う全員の献立に反映する（保存先に送る）
+  if (key === 'settings' && FB_URL && isOwner()) { fetch(FB_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'settings', key: lsGet('adminKey', ''), settings: val }) }).catch(() => {}); }
   if (db && uid) { try { await coll().doc(key).set({ v: JSON.stringify(val) }); return; } catch (e) {} }
   try { localStorage.setItem('kondate:' + key, JSON.stringify(val)); } catch (e) {}
 }
@@ -803,6 +807,7 @@ function vSettings() {
       <span><strong>${esc(c.name)}</strong>${c.name === '長谷川あかり' ? '<span class="tag tag-priority">既定</span>' : ''}<span class="tag">${c.count}品</span>
       <span class="help" style="display:block">${esc(c.feature)}</span>${c.kid ? `<span class="help" style="display:block">子ども：${esc(c.kid)}</span>` : ''}</span></label>`).join('');
   return `<div class="card"><div class="set">
+    <div class="help">この画面は持ち主だけに表示されます。${FB_URL ? 'ここで変えた設定は、公開版を使う全員の献立に反映されます。' : ''}</div>
     <div><label for="scope">設定を変えたときに作り直す範囲</label>
       <div class="segment-toggle" role="radiogroup" id="scope">${SCOPES.map(([v, t]) => `<button class="segment-btn ${st.scope === v ? 'active' : ''}" data-scope="${v}" role="radio" aria-checked="${st.scope === v}">${t}</button>`).join('')}</div>
       <div class="help">${esc(scopeHelp())}</div></div>
@@ -993,7 +998,7 @@ function render() {
   el.innerHTML = view === 'today' ? vToday() : view === 'tomorrow' ? vTomorrow() : view === 'week' ? vWeek() : view === 'recipes' ? vRecipes() : view === 'feedback' ? vFeedback() : vSettings();
 }
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), 2200); }
-async function go(v) { view = v; if (v === 'feedback') loadFb(); if (location.hash !== '#' + v && !location.hash.startsWith('#recipe-')) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'tomorrow') await ensure(tomorrow()); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
+async function go(v) { if (v === 'settings' && !isOwner()) v = 'today'; view = v; if (v === 'feedback') loadFb(); if (location.hash !== '#' + v && !location.hash.startsWith('#recipe-')) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'tomorrow') await ensure(tomorrow()); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
 
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1060,8 +1065,10 @@ async function start() {
   loadLocal();
   // 持ち主の合言葉（#owner=…）を受け取ったら、この端末に覚えてアドレスから消す
   const om = location.hash.match(/^#owner=(.+)$/);
-  if (om) { lsSet('adminKey', decodeURIComponent(om[1])); history.replaceState(null, '', '#feedback'); }
+  if (om) { lsSet('adminKey', decodeURIComponent(om[1])); history.replaceState(null, '', '#settings'); }
+  $('#tabSettings').classList.toggle('hide', !isOwner());
   const h = location.hash.slice(1); if (['today','tomorrow','week','recipes','settings','feedback'].includes(h)) view = h;
+  if (view === 'settings' && !isOwner()) view = 'today';
   render();
   // Claude のデータベース（ほかの端末からも同じ献立が見える）
   const timer = new Promise(r => setTimeout(() => r(null), 10000));
@@ -1074,6 +1081,18 @@ async function start() {
       $('#saveNote').textContent = '献立・お気に入り・設定は、持ち主のアカウントに保存しています（ほかの端末でも同じものが見られます）。';
     } else $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。';
   } catch (e) { $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。'; }
+  // 公開版：持ち主が決めた設定を読み込む。変わっていたら今日から先の献立を作り直す
+  if (FB_URL) {
+    try {
+      const r = await (await fetch(FB_URL + '?action=settings')).json();
+      if (r.ok && r.settings && (r.settings.rev || 0) !== (store.settings.rev || 0)) {
+        put('settings', r.settings);
+        try { localStorage.setItem('kondate:settings', JSON.stringify(store.settings)); } catch (e) {}
+        const today = ymd(new Date());
+        for (const d of Object.keys(store.plans)) if (d >= today) { delete store.plans[d]; try { localStorage.removeItem('kondate:plan-' + d); } catch (e) {} }
+      }
+    } catch (e) {}
+  }
   // 要件を AI で読み取る（使えないときは手元の読み取りだけ）
   Promise.resolve(window.claude?.use?.('sample')).then(sp => { if (sp) { sampleFn = sp; if (view === 'settings' && document.activeElement?.id !== 'req') render(); } }).catch(() => {});
   await go(view);
