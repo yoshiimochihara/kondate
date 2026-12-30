@@ -835,8 +835,8 @@ function vSettings() {
       <div class="segment-toggle" role="radiogroup" id="scope">${SCOPES.map(([v, t]) => `<button class="segment-btn ${st.scope === v ? 'active' : ''}" data-scope="${v}" role="radio" aria-checked="${st.scope === v}">${t}</button>`).join('')}</div>
       <div class="help">${esc(scopeHelp())}</div></div>
     <div><label>ベースにする料理家（優先順位をつけて3人まで）</label>
-      <div class="chefs">${chefList}</div>
-      <div class="help">選んだ順に優先1・2・3になります（↑↓で入れ替え）。優先1のレシピが一番多く、2、3の順に少なくなります。ほかの料理家と定番の家庭料理も少し混ぜます。</div></div>
+      <div class="help" style="margin:0 0 8px">チェックを入れた順に<b>優先1・2・3</b>になります（<b>3人まで</b>選べます。いま${sel.length}人${sel.length < MAX_CHEFS ? '、あと' + (MAX_CHEFS - sel.length) + '人選べます' : '。入れ替えるときは先に1人外してください'}）。順番は ↑↓ で入れ替えられます。優先1のレシピが一番多く出て、2、3の順に少なくなります。選んでいない料理家と定番の家庭料理も少し混ぜます。</div>
+      <div class="chefs">${chefList}</div></div>
     <div><label for="req">要件（自由に書いてください）</label>
       <div class="req"><textarea class="field" id="req" placeholder="例：えびは出さない、魚を多めに、平日は20分以内、きのこは子どもが苦手">${esc(st.req || '')}</textarea>
         <button class="btn btn-primary btn-sm" id="reqApply">反映する</button></div>
