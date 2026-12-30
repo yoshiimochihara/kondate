@@ -1180,7 +1180,7 @@ function render() {
   const el = $('#v-' + view);
   el.innerHTML = howto(view) + (view === 'today' ? vToday() : view === 'tomorrow' ? vTomorrow() : view === 'week' ? vWeek() : view === 'recipes' ? vRecipes() : view === 'feedback' ? vFeedback() : vSettings());
 }
-let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), 2200); }
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), Math.max(2200, m.length * 90)); }
 async function go(v) { if (v === 'settings' && !isOwner()) v = 'today'; view = v; if (v === 'feedback') loadFb(); if (location.hash !== '#' + v && !location.hash.startsWith('#recipe-')) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'tomorrow') await ensure(tomorrow()); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
 
 document.addEventListener('click', async e => {
@@ -1237,6 +1237,13 @@ document.addEventListener('click', async e => {
       b.disabled = true;
       try { const r = await api({ action: 'lineSend', text }); if (!r.ok) throw new Error(r.error || ''); toast('LINE に送りました'); b.disabled = false; return; }
       catch (err) { toast((err.message || 'LINE に送れませんでした') + '。LINE の画面から送ります'); b.disabled = false; }
+    }
+    // LINE の共有画面（line.me/R/share）はスマホの LINE アプリでしか開けない。PC では LINE のトップや App Store に飛ぶので、コピーして貼ってもらう
+    const isPhone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (!isPhone) {
+      try { await navigator.clipboard.writeText(text); toast('PC では LINE の送る画面が開けないため、コピーしました。PC版 LINE のトークに貼り付けてください（スマホなら LINE が開きます）'); }
+      catch (err) { toast('PC では LINE の送る画面が開けません。スマホで開いて「LINEで送る」を押してください'); }
+      return;
     }
     window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank', 'noopener');
     return;
