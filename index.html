@@ -726,8 +726,11 @@ function vDetail(id) {
 }
 
 // 調味料・家にあることが多いもの（買い物リストでは「家にあるか確かめる」に分ける）
-const PANTRY = /^(塩|あら塩|粗塩|こしょう|胡椒|黒こしょう|塩こしょう|塩・こしょう|しょうゆ|醤油|うすくちしょうゆ|薄口しょうゆ|砂糖|きび砂糖|みりん|酒|料理酒|酢|米酢|サラダ油|油|ごま油|オリーブ油|オリーブオイル|揚げ油|みそ|味噌|だし|だし汁|和風だし|顆粒だし|顆粒和風だし|鶏ガラスープの素|顆粒鶏ガラスープの素|コンソメ|顆粒コンソメ|片栗粉|小麦粉|薄力粉|水|湯|お湯|ケチャップ|トマトケチャップ|マヨネーズ|ソース|ウスターソース|中濃ソース|オイスターソース|はちみつ|白いりごま|いりごま|ごま|バター|一味唐辛子|七味唐辛子|ラー油|からし|練りがらし|わさび|しょうがチューブ|にんにくチューブ|ポン酢|めんつゆ|白だし|味の素|うま味調味料|ほんだし|パン粉)$/;
-const normName = n => /^[\s　]*[【［〈<\[]/.test(String(n)) ? '' : String(n).replace(/^[\s　]+/, '').replace(/[（(].*?[）)]/g, '').replace(/^[A・Ｂ★☆◎○●\s]+/, '').replace(/^[A-ZＡ-Ｚ][\s・:：]?/, '').trim();
+const PANTRY = /^(塩|あら塩|粗塩|こしょう|胡椒|黒こしょう|塩こしょう|塩・こしょう|しょうゆ|醤油|うすくちしょうゆ|薄口しょうゆ|砂糖|きび砂糖|みりん|酒|料理酒|酢|米酢|サラダ油|油|ごま油|オリーブ油|オリーブオイル|揚げ油|みそ|味噌|だし|だし汁|和風だし|顆粒だし|顆粒和風だし|鶏ガラスープの素|顆粒鶏ガラスープの素|コンソメ|顆粒コンソメ|片栗粉|小麦粉|薄力粉|水|湯|お湯|ケチャップ|トマトケチャップ|マヨネーズ|ソース|ウスターソース|中濃ソース|オイスターソース|はちみつ|白いりごま|いりごま|ごま|バター|一味唐辛子|七味唐辛子|ラー油|からし|練りがらし|わさび|しょうがチューブ|にんにくチューブ|ポン酢|めんつゆ|白だし|味の素|うま味調味料|ほんだし|パン粉|黒いりごま|白すりごま|すりごま|黒こしょう|粗びき黒こしょう|一味|七味|水溶き片栗粉|きび砂糖|てんさい糖|昆布|削り節|かつお節)$/;
+// 材料の小見出し（「下味 卵」「あん 水」など）を名前から外す
+const GROUP = /^(下味|あん|たれ|タレ|ソース|合わせ調味料|調味料|衣|煮汁|ドレッシング|仕上げ|トッピング|飾り|つけだれ|漬け汁|マリネ液|ピクルス液|生地|具)[\s　:：・]+/;
+const isPantry = n => n.split(/[、・,，]/).map(x => x.trim()).filter(Boolean).every(x => PANTRY.test(x));
+const normName = n => /^[\s　]*[【［〈<\[]/.test(String(n)) ? '' : String(n).replace(/^[\s　]+/, '').replace(/[（(].*?[）)]/g, '').replace(/^[A・Ｂ★☆◎○●\s]+/, '').replace(/^[A-ZＡ-Ｚ][\s・:：]?/, '').trim().replace(GROUP, '').trim();
 function shopping(dates) {
   const buy = new Map(), pantry = new Set(), roughOnly = [];
   for (const d of dates) for (const id of (store.plans[d]?.items || [])) {
@@ -735,7 +738,7 @@ function shopping(dates) {
     if (det && !det.error && (det.ingredients || []).length) {
       for (const [n0, amt] of det.ingredients) {
         const n = normName(n0); if (!n) continue;
-        if (PANTRY.test(n)) { pantry.add(n); continue; }
+        if (isPantry(n)) { pantry.add(n); continue; }
         if (!buy.has(n)) buy.set(n, []);
         buy.get(n).push((amt || '').trim() + (dates.length > 1 || (store.plans[d].items.length > 1) ? '（' + r.name + '）' : ''));
       }
