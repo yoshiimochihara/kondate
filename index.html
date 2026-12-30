@@ -473,6 +473,11 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .chef.on{box-shadow:inset 0 0 0 2px var(--brand-deep);background:var(--surface-paper)}
 .chef strong{color:var(--text-ink);margin-right:6px}
 .chef input{margin-top:4px}
+.howto{background:var(--surface-sunken);border-radius:8px;padding:8px 16px;margin:0 0 16px;font-size:14px;color:var(--text-body)}
+.howto summary{cursor:pointer;font-weight:600;color:var(--text-ink);padding:4px 0}
+.howto ul{margin:4px 0 8px;padding-left:20px}
+.howto li{margin:4px 0;line-height:1.6}
+.howto b{color:var(--text-ink);font-weight:600}
 .prio{display:flex;align-items:center;gap:4px;margin-bottom:4px}
 .prio .btn-icon{width:28px;height:28px;padding:0}
 .req{display:flex;gap:8px;align-items:flex-start}
@@ -1006,6 +1011,49 @@ function vFeedback() {
     ${fb.items.length ? fb.items.map(item).join('') : `<div class="empty">${fb.loading ? '読み込んでいます…' : 'まだありません'}</div>`}
   </div>`;
 }
+// 各タブの上に出す「どう操作すると、どう変わるか」
+const HOWTO = {
+  today: [
+    '<b>別の案</b>：その品だけ、ほかのレシピに替わります',
+    '<b>お気に入り</b>：その品がこの先の献立に出やすくなります。<b>もう出さない</b>：この先は出なくなります（レシピタブの「また出す」で戻せます）',
+    '<b>全部作り直す</b>／<b>洋食にする</b>（<b>和食にする</b>）：その日の献立をまるごと替えます',
+    '<b>① 材料と作り方</b>で分量と手順、<b>② 元のページ</b>で料理家のサイトを開きます。買い物リストは<b>コピー</b>でメモに貼れます',
+    '<b>‹ 前の日</b>／<b>次の日 ›</b>：ほかの日の献立を見ます'
+  ],
+  tomorrow: [
+    '明日の献立と、明日の分の買い物リストです。前の日のうちに買うものを確かめられます',
+    '<b>別の案</b>・<b>お気に入り</b>・<b>もう出さない</b>・<b>全部作り直す</b>の働きは、今日のタブと同じです'
+  ],
+  week: [
+    '今日から7日分の献立です。料理名を押すと、材料と作り方が開きます',
+    '<b>この1週間を作り直す</b>：7日分をまとめて替えます。お気に入り・もう出さないは引き継ぎます',
+    '1品ずつ替えるときは、今日・明日のタブの<b>別の案</b>を使います',
+    '下の<b>買うもの</b>は7日分の主な食材です。<b>コピー</b>でメモに貼れます'
+  ],
+  recipes: [
+    '検索欄や種類・料理家の絞り込みで、登録しているレシピを探せます',
+    '<b>お気に入り</b>にした品は出やすく、<b>もう出さない</b>にした品は出なくなります。次に作る献立から効きます',
+    '<b>また出す</b>：もう出さないにした品を元に戻します'
+  ],
+  settings: [
+    '<b>ベースにする料理家</b>：チェックした順に優先1・2・3になり、↑↓で入れ替えられます。優先1のレシピが一番多く出ます',
+    '<b>要件</b>：「えびは出さない」「魚を多めに」「20分以内」などと書くと、すぐ献立に反映されます。<b>反映する</b>を押すと AI が細かく読み取ります。読み取った条件は札で出て、×で外せます',
+    '<b>和食の割合</b>・<b>品数</b>・<b>調理時間</b>などのつまみ：動かすとすぐ献立を作り直します',
+    '<b>作り直す範囲</b>：設定を変えたときに、その日だけ・1週間・1か月のどこまで献立を替えるかを選びます'
+  ],
+  feedback: [
+    '気づいたことや欲しい機能を書いて<b>送る</b>と、持ち主に届きます',
+    '送ったものの状態（受付 → 反映予定 → 反映済み、または却下）が、この下に出ます。<b>更新</b>で最新にします'
+  ]
+};
+function howto(v) {
+  let l = HOWTO[v]; if (!l) return '';
+  if (v === 'settings' && IS_WEB) l = [...l, 'ここで変えた設定は、公開版を使う全員の献立に反映されます'];
+  if (v === 'feedback' && fb.admin) l = [...l, '持ち主だけ：<b>反映する</b>で「反映予定」、直し終えたら<b>反映済みにする</b>、見送るなら<b>却下</b>。メモは送った人にも見えます'];
+  const closed = (lsGet('howtoClosed', []) || []).includes(v);
+  return `<details class="howto" data-howto="${v}" ${closed ? '' : 'open'}><summary>使い方</summary><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></details>`;
+}
+document.addEventListener('toggle', e => { const d = e.target; if (!d.dataset?.howto) return; const a = new Set(lsGet('howtoClosed', [])); d.open ? a.delete(d.dataset.howto) : a.add(d.dataset.howto); lsSet('howtoClosed', [...a]); }, true);
 function render() {
   document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.view === view); t.classList.toggle('active', t.dataset.view === view); });
   const dm = location.hash.match(/^#recipe-(.+)$/);
@@ -1013,7 +1061,7 @@ function render() {
   $('#v-detail').classList.toggle('hide', !dm);
   if (dm) { $('#v-detail').innerHTML = vDetail(decodeURIComponent(dm[1])); scrollTo(0, 0); return; }
   const el = $('#v-' + view);
-  el.innerHTML = view === 'today' ? vToday() : view === 'tomorrow' ? vTomorrow() : view === 'week' ? vWeek() : view === 'recipes' ? vRecipes() : view === 'feedback' ? vFeedback() : vSettings();
+  el.innerHTML = howto(view) + (view === 'today' ? vToday() : view === 'tomorrow' ? vTomorrow() : view === 'week' ? vWeek() : view === 'recipes' ? vRecipes() : view === 'feedback' ? vFeedback() : vSettings());
 }
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(tt); tt = setTimeout(() => t.classList.add('hide'), 2200); }
 async function go(v) { if (v === 'settings' && !isOwner()) v = 'today'; view = v; if (v === 'feedback') loadFb(); if (location.hash !== '#' + v && !location.hash.startsWith('#recipe-')) history.replaceState(null, '', '#' + v); if (v === 'today') await ensure(day); if (v === 'tomorrow') await ensure(tomorrow()); if (v === 'week') for (const d of weekDates()) await ensure(d); render(); }
