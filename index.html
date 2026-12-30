@@ -530,6 +530,7 @@ const isOwner = () => !IS_WEB || !!(() => { try { return JSON.parse(localStorage
 // ベースにする料理家は複数選べる（既定は長谷川あかり）。古い保存（1人だけの chef）も読める
 const chefs = () => { const a = (Array.isArray(store.settings.chefs) && store.settings.chefs.length ? store.settings.chefs : [store.settings.chef || '長谷川あかり']).filter(n => CHEFS.some(c => c.name === n)); return a.length ? a.slice(0, 3) : [CHEFS[0].name]; };
 const chef = () => chefs().join('・');
+const chefNames = prio => chefs().map((n, i) => (prio && chefs().length > 1 ? '優先' + (i + 1) + ' ' : '') + n + 'さん').join('・');
 const isChef = r => chefs().includes(r.src);
 // 優先順位（1・2・3）ごとの出やすさ。料理家ごとのレシピ数の差は打ち消し、優先1が一番多く、2、3の順に少なくなる
 const PRIO_W = [8, 3, 1.2], MAX_CHEFS = 3;
@@ -648,9 +649,14 @@ function build(date, genre) {
   let items = [m, s, soup].filter(Boolean);
   // ベースの料理家のレシピを1日1品以上入れる
   if (store.settings.hasegawa && !items.some(isChef)) {
-    for (let i = 0; i < items.length; i++) {
-      const alt = R.filter(r => isChef(r) && r.course === items[i].course && ok(r, rc) && !used.has(r.id) && (i > 0 || side(r.genre) === genre));
-      if (alt.length) { const a = draw(alt, used); used.add(a.id); items[i] = a; break; }
+    // 優先1の料理家から順に、入れられる品を探す
+    let done = false;
+    for (const name of chefs()) {
+      for (let i = items.length - 1; i >= 0 && !done; i--) {   // 副菜・汁物から先に差し替え、主菜はなるべく残す
+        const alt = R.filter(r => r.src === name && r.course === items[i].course && ok(r, rc) && !used.has(r.id) && (i > 0 || side(r.genre) === genre));
+        if (alt.length) { const a = draw(alt, used); used.add(a.id); items[i] = a; done = true; }
+      }
+      if (done) break;
     }
   }
   return { genre, items: items.map(r => r.id), rice: items[0]?.course !== '主食', at: Date.now() };
@@ -804,7 +810,7 @@ function vRecipes() {
     <select class="field" id="fc"><option value="">すべての品</option>${['主菜','主食','副菜','汁物'].map(c => `<option ${fc === c ? 'selected' : ''}>${c}</option>`).join('')}</select>
     <select class="field" id="fs"><option value="">すべて</option>${[...CHEFS.map(c => ['chef:' + c.name, c.name]), ['chef:定番', '定番の家庭料理'], ['和','和食'],['洋','洋食・中華'],['like','お気に入り'],['ban','もう出さない']].map(([v, t]) => `<option value="${v}" ${fs === v ? 'selected' : ''}>${t}</option>`).join('')}</select>
   </div>
-  <div class="help" style="margin-bottom:8px">${l.length}品（全${R.length}品のうち、ベースの${esc(chef())}さんのレシピ ${nH}品）</div>
+  <div class="help" style="margin-bottom:8px">${l.length}品（全${R.length}品のうち、ベースの${esc(chefNames(false))}のレシピ ${nH}品）</div>
   <div class="card"><div class="rlist">${l.map(r => `
     <div class="rrow"><div><div class="dname">${nameLink(r)}</div><div class="meta"><span class="tag">${esc(r.course)}</span>${tags(r)}</div></div>
       <div class="acts">${store.likes[r.id] === -1 ? `<button class="btn btn-ghost btn-sm" data-unban="${esc(r.id)}">また出す</button>` : `<button class="btn btn-ghost btn-sm" data-like="${esc(r.id)}">${store.likes[r.id] === 1 ? 'お気に入りを外す' : 'お気に入り'}</button>`}</div></div>`).join('') || '<div class="empty">合うレシピがありません</div>'}</div></div>`;
@@ -853,8 +859,8 @@ function vSettings() {
     </div>
     <div><label><input type="checkbox" id="kidOnly" ${st.kidOnly ? 'checked' : ''}> 子どもが食べやすいものだけ出す</label>
       <div class="help">辛い・酸っぱい・香りの強いものなど「大人向け」の印の料理を出しません。</div></div>
-    <div><label><input type="checkbox" id="hasegawa" ${st.hasegawa ? 'checked' : ''}> ベースの料理家（${esc(chef())}さん）のレシピを1日1品以上入れる</label>
-      <div class="help">作り方は元のページ（雑誌・料理サイト）で見られます。</div></div>
+    <div><label><input type="checkbox" id="hasegawa" ${st.hasegawa ? 'checked' : ''}> ベースの料理家（${esc(chefNames(true))}）のレシピを1日1品以上入れる</label>
+      <div class="help">上の「ベースにする料理家」で選んだ人が入ります。その日の献立に1品も無いときは、優先順位の高い料理家のレシピから入れます。</div></div>
     <div class="help">変えるとすぐ、上で選んだ範囲の献立を作り直します（過去の日と範囲の外はそのまま）。いま出せる品：<strong class="num" id="poolN">${R.filter(r => ok(r, { ids: new Set() })).length}</strong>品</div>
   </div></div>`;
 }
