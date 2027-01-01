@@ -538,7 +538,7 @@ const R = JSON.parse(document.getElementById('recipes').textContent);
 const byId = Object.fromEntries(R.map(r => [r.id, r]));
 const CHEFS = JSON.parse(document.getElementById('chefs').textContent);
 const DET = JSON.parse(document.getElementById('details').textContent || '{}');
-const FB_URL = ''.startsWith('https://') ? '' : '';
+const FB_URL = 'https://script.google.com/macros/s/AKfycbx3KXx8vw6QGCEXO_fwmDn9N1twvXv5bb9CoxijIpSm7Eg78R9lCwrWz0nlGigWIzn4/exec'.startsWith('https://') ? 'https://script.google.com/macros/s/AKfycbx3KXx8vw6QGCEXO_fwmDn9N1twvXv5bb9CoxijIpSm7Eg78R9lCwrWz0nlGigWIzn4/exec' : '';
 const WEB_URL = 'https://yoshiimochihara.github.io/kondate/';
 // 設定（管理画面）は持ち主だけ。公開版は合言葉（#owner=…）を覚えた端末だけ、Claude 版は持ち主の Artifact なので表示する
 const IS_WEB = true;
