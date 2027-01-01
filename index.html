@@ -899,12 +899,12 @@ function vSettings() {
   </div></div>${FB_URL ? `
   <div class="card" style="margin-top:16px"><div class="set">
     <div class="card-title">LINE 公式アカウントの設定（持ち主だけ）</div>
-    <div class="help">いまの状態：${lineCfg.line ? '<span class="tag tag-ok">設定済み</span>' : '<span class="tag tag-warn">未設定</span>'}。LINE Developers で作った Messaging API のチャネルの「チャネルアクセストークン（長期）」と、公式アカウントの友だち追加URL（https://lin.ee/… ）を入れて保存します。トークンは保存先にだけ置き、この画面にも二度と表示しません。</div>
+    <div class="help">いまの状態：${lineCfg.line ? '<span class="tag tag-ok">設定済み</span>' : '<span class="tag tag-warn">未設定</span>'}。LINE Developers のチャネルの「Messaging API設定」の一番下にある「チャネルアクセストークン（長期）」を発行して貼り、保存します。友だち追加URLと Webhook の送り先は、保存すると自動で設定します。トークンは保存先にだけ置き、この画面にも二度と表示しません。</div>
     <div class="grid2">
       <div><label for="lineTok">チャネルアクセストークン</label><input class="field" id="lineTok" type="password" autocomplete="off" placeholder="${lineCfg.line ? '設定済み（変えるときだけ入れる）' : '貼り付け'}"></div>
-      <div><label for="lineAdd">友だち追加URL</label><input class="field" id="lineAdd" value="${esc(lineCfg.addUrl || '')}" placeholder="https://lin.ee/..."></div>
+      <div><label for="lineAdd">友だち追加URL</label><input class="field" id="lineAdd" value="${esc(lineCfg.addUrl || '')}" placeholder="空なら自動（https://line.me/R/ti/p/@…）"></div>
     </div>
-    <div class="help">LINE Developers の Webhook URL には、次を入れて「Webhookの利用」をオンにします：<br><span class="num" style="word-break:break-all">${esc(FB_URL)}</span></div>
+    <div class="help">保存すると、LINE の Webhook の送り先を次に自動で設定します（LINE Developers の「Webhookの利用」はオンにしてください）：<br><span class="num" style="word-break:break-all">${esc(FB_URL)}</span></div>
     <div><button class="btn btn-secondary btn-sm" id="lineCfgSave">保存して確かめる</button></div>
   </div></div>` : ''}`;
 }
@@ -1232,7 +1232,7 @@ document.addEventListener('click', async e => {
     b.disabled = true;
     try {
       const r = await postFb({ action: 'lineConfig', key: lsGet('adminKey', ''), token: $('#lineTok').value, addUrl: $('#lineAdd').value });
-      if (!r.ok) throw new Error(r.error || ''); toast('LINE 公式アカウント「' + r.bot + '」とつながりました');
+      if (!r.ok) throw new Error(r.error || ''); toast('LINE 公式アカウント「' + r.bot + '」とつながりました' + (r.webhookActive === false ? '。LINE Developers の「Webhookの利用」をオンにしてください' : ''));
       await refreshMe(); render();
     } catch (e) { toast('保存できませんでした' + (e.message ? '（' + e.message + '）' : '')); b.disabled = false; }
     return;
