@@ -1235,6 +1235,8 @@ async function refreshMe() {
         if (!r.ok) throw new Error(r.error || '');
         lsSet('registered', true); lsSet('userName', r.name); lsSet('lineName', r.lineName); reg.error = '';
         toast(r.name + 'さんとして登録しました' + (r.friend ? '。買い物リストを LINE に送れます' : '。LINE で「献立アプリ」を友だち追加すると、買い物リストが届きます'));
+        const pend = lsGet('pendingLine', ''); lsSet('pendingLine', '');
+        if (pend) { try { const s2 = await api({ action: 'lineSend', text: pend }); toast(s2.ok ? '登録して、買い物リストを自分の LINE に送りました' : '登録しました。送れなかったので、LINE で「献立アプリ」を友だち追加してからもう一度押してください'); } catch (err) {} }
       } catch (e) { reg.error = '登録できませんでした' + (e.message ? '（' + e.message + '）' : ''); }
       reg.busy = false; renderWho(); return;
     }
@@ -1330,6 +1332,13 @@ document.addEventListener('click', async e => {
     if (!items.length) return toast('送るものにチェックを入れてください');
     const who = lsGet('userName', '');
     const text = '【' + label(d) + 'の買い物】' + '\n' + items.map(([n, a]) => '・' + n + (a ? ' ' + a : '')).join('\n') + '\n（毎日の献立' + (who ? '・' + who + 'さんより' : '') + '）';
+    // まだ LINE で登録していないときは、共有画面（自分は選べない）ではなく LINE 登録へ進み、戻ったらそのまま自分の LINE に送る
+    if (FB_URL && lineCfg.loginId && lsGet('lineName', null) === null) {
+      lsSet('pendingLine', text); toast('自分の LINE に送るため、先に LINE で登録します');
+      const st = rand(12); lsSet('lineState', st);
+      setTimeout(() => { location.href = 'https://access.line.me/oauth2/v2.1/authorize?response_type=code&client_id=' + encodeURIComponent(lineCfg.loginId) + '&redirect_uri=' + encodeURIComponent(WEB_URL) + '&state=' + st + '&scope=profile&bot_prompt=aggressive'; }, 900);
+      return;
+    }
     if (FB_URL && lsGet('lineName', null) !== null) {
       b.disabled = true;
       try { const r = await api({ action: 'lineSend', text }); if (!r.ok) throw new Error(r.error || ''); toast('LINE に送りました'); b.disabled = false; return; }
