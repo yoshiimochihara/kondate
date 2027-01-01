@@ -2,8 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#AFC70F">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="献立"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#AFC70F">
 <title>毎日の献立</title>
 <meta name="claude:search" content="毎日の夕食の献立を提案する家庭向けのアプリ。主菜・副菜・汁物の組み合わせを、和食と洋食の割合や子どもの食べやすさを考えて日ごとに出し、1週間分の献立と買うものの一覧も作れる。料理名の横から作り方のページへ移れる。献立表、メニュープランナーとも呼ばれるもの。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap">
@@ -461,6 +461,8 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
 .fb:first-of-type{border-top:0}
 .fbt{margin-top:6px;white-space:pre-wrap;color:var(--text-ink)}
 .fba{display:grid;gap:8px;margin-top:8px}
+@media (display-mode: standalone){body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+#a2hs .card{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}#a2hs img{width:44px;height:44px;border-radius:10px;flex:none}
 .risk{margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--surface-sunken);font-size:13px;color:var(--text-muted,#555)}.risk ul{margin:4px 0 0;padding-left:18px}.risk li{margin:2px 0}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;margin-right:4px}.chk input{width:18px;height:18px}
 .links{gap:16px}
@@ -510,6 +512,7 @@ input[type=range]{width:100%;accent-color:var(--brand-deep)}
     <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="140" fill="var(--brand-primary)"/><rect x="96" y="104" width="320" height="304" rx="40" fill="#F7F6F1"/><path d="M96 144a40 40 0 0 1 40-40h240a40 40 0 0 1 40 40v40H96z" fill="var(--text-ink)"/><path d="M176 84v52M336 84v52" stroke="var(--text-ink)" stroke-width="26" stroke-linecap="round"/><path d="M156 272h200a100 100 0 0 1-200 0z" fill="var(--text-ink)"/><path d="M206 246c0-28 22-50 50-50s50 22 50 50" fill="none" stroke="var(--text-ink)" stroke-width="20" stroke-linecap="round"/></svg>
     <div><h1>毎日の献立</h1><div class="who" id="who"></div><div class="lead">和食と洋食の割合、子どもの食べやすさ、選んだ料理家のレシピをもとに提案します</div></div>
   </div>
+  <div id="a2hs" class="hide"></div>
   <div id="regPanel" class="hide" style="margin-bottom:16px"></div>
   <div class="tabs" role="tablist">
     <button class="tab" data-view="today" role="tab">今日</button>
@@ -1146,6 +1149,7 @@ function renderWho() {
   $('#who').innerHTML = n
     ? `<span>${esc(n)}さん</span>${linked !== null ? `<span class="tag tag-ok">LINE とつながっています</span>` : ''}<button class="btn btn-ghost btn-sm" id="whoEdit">${reg.open ? '閉じる' : '登録内容を変える'}</button>`
     : `<button class="btn btn-secondary btn-sm" id="whoEdit">${reg.open ? '閉じる' : (lineCfg.loginId ? 'LINE でユーザー登録' : 'ユーザー登録（名前・メール・LINE）')}</button>`;
+  if (IS_WEB) $('#who').insertAdjacentHTML('beforeend', `<button class="btn btn-ghost btn-sm" id="shareApp">友だちに教える</button>`);
   renderReg();
 }
 function renderReg() {
@@ -1204,6 +1208,18 @@ async function pollLine() {
   }
   reg.polling = 0; if (reg.code) { reg.code = ''; reg.error = '合言葉の期限が切れました。もう一度「LINE とつなぐ」を押してください'; } renderReg();
 }
+// ---- ホーム画面アプリ（公開版）：オフライン起動と「ホーム画面に追加」の案内 ----
+if (IS_WEB && 'serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+function renderA2hs() {
+  const el = $('#a2hs'); if (!el || !IS_WEB) return;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  if (standalone || lsGet('a2hsClosed', false) || !(ios || android)) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  el.innerHTML = `<div class="card"><img src="apple-touch-icon.png" alt=""><div style="flex:1"><div class="card-title" style="font-size:15px">ホーム画面に追加すると、アプリとして使えます</div>
+    <div class="help">${ios ? 'Safari の下の <b>共有ボタン（□に↑）</b> →「<b>ホーム画面に追加</b>」を押します。' : 'Chrome の右上の <b>︙</b> →「<b>ホーム画面に追加</b>」（または「アプリをインストール」）を押します。'}追加すると全画面で開き、電波が無いときも最後に見た献立が開けます。</div></div>
+    <button class="btn btn-ghost btn-sm" id="a2hsClose" aria-label="閉じる">×</button></div>`;
+}
 async function refreshMe() {
   if (!FB_URL) return;
   try { const c = await (await fetch(FB_URL + '?action=config')).json(); if (c.ok) Object.assign(lineCfg, c); } catch (e) {}
@@ -1252,6 +1268,16 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'whoEdit') { reg.open = !reg.open; reg.error = ''; renderWho(); if (reg.open) $('#whoName')?.focus(); return; }
   if (b.id === 'whoSave') return saveWho();
+  if (b.id === 'shareApp') {
+    const text = '毎日の献立と買い物リストを作ってくれるアプリ「毎日の献立」。スマホで開いて、ホーム画面に追加すると使いやすいです\n' + WEB_URL;
+    const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+    if (phone && navigator.share) { try { await navigator.share({ title: '毎日の献立', text: text.split('\n')[0], url: WEB_URL }); } catch (err) {} return; }
+    if (phone) { window.open('https://line.me/R/share?text=' + encodeURIComponent(text), '_blank', 'noopener'); return; }
+    try { await navigator.clipboard.writeText(text); toast('紹介文とURLをコピーしました。LINE のトークに貼り付けて送ってください'); } catch (err) { toast(WEB_URL); }
+    return;
+  }
+
+  if (b.id === 'a2hsClose') { lsSet('a2hsClosed', true); return renderA2hs(); }
   if (b.id === 'lineLogin') {
     const st = rand(12); lsSet('lineState', st);
     location.href = 'https://access.line.me/oauth2/v2.1/authorize?response_type=code&client_id=' + encodeURIComponent(lineCfg.loginId) + '&redirect_uri=' + encodeURIComponent(WEB_URL) + '&state=' + st + '&scope=profile&bot_prompt=aggressive';
@@ -1403,7 +1429,7 @@ async function start() {
       $('#saveNote').textContent = '献立・お気に入り・設定は、持ち主のアカウントに保存しています（ほかの端末でも同じものが見られます）。';
     } else $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。';
   } catch (e) { $('#saveNote').textContent = '献立・お気に入り・設定は、このブラウザに保存しています。'; }
-  refreshMe();
+  refreshMe(); renderA2hs();
   // 公開版：持ち主が決めた設定を読み込む。変わっていたら今日から先の献立を作り直す
   if (FB_URL) {
     try {
